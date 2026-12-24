@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { strToU8, zipSync } from "fflate";
 import ExcelJS from "exceljs";
 import { describe, expect, it } from "vitest";
@@ -76,6 +77,12 @@ describe("reading a solicitation without AI", () => {
     expect(s.hours.map((h) => [h.value.title, ...h.value.hours])).toEqual([["Desk Analyst", 1920, 1920, 1920], ["Senior Desk Analyst", 17280, 19200, 19200]]);
     expect(s.plugs.map((p) => [p.value.kind, p.value.amount, p.value.baseOnly])).toEqual([["travel", 25000, true]]);
     expect(s.changes).toHaveLength(2);
+  });
+
+  it("reads the same facts from the sample PDF, where lines wrap", async () => {
+    const pdf = await readFile({ name: "Sample solicitation.pdf", bytes: new Uint8Array(readFileSync("public/sample-solicitation.pdf")) });
+    expect(pdf.status).toBe("read");
+    expect(scan(pdf.pages)).toEqual(scan(SAMPLE_PAGES));
   });
 
   it("does not invent facts from unrelated text", () => {

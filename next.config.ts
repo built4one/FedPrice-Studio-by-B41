@@ -1,5 +1,4 @@
 import type { NextConfig } from "next";
-import { withWorkflow } from "workflow/next";
 
 const security = [
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -11,8 +10,10 @@ const security = [
 
 const config: NextConfig = {
   poweredByHeader: false,
-  serverExternalPackages: ["pg", "exceljs", "@react-pdf/renderer", "word-extractor", "mammoth", "unpdf"],
+  serverExternalPackages: ["pg", "@electric-sql/pglite"],
+  // The local database reads the schema from disk.
+  outputFileTracingIncludes: { "/*": ["./db/*.sql"] },
   headers: async () => [{ source: "/:path*", headers: security }],
 };
 
-export default withWorkflow(config);
+export default config;

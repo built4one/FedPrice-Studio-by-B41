@@ -233,7 +233,11 @@ function amendHours(hours: Scan["hours"], changes: Scan["changes"]): Scan["hours
   }, hours);
 }
 
-export function scan(files: SourcePage[]): Scan {
+/** PDFs break sentences at the page edge. A line that starts in lower case continues the one before it. */
+const unwrap = (text: string) => text.replace(/([^\n.;:|])\n(?=[a-z(][^|\n]*(?:\n|$))(?!\([a-z0-9]{1,3}\))/g, "$1 ");
+
+export function scan(raw: SourcePage[]): Scan {
+  const files = raw.map((p) => ({ ...p, text: unwrap(p.text) }));
   // Amendments override what came before them, so the latest one is read first.
   const pages = [...files.keys()].sort((a, b) => amendmentNumber(files[b]) - amendmentNumber(files[a]) || a - b).map((i) => files[i]);
   const clauses: ClauseHit[] = [];
