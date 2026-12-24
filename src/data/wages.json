@@ -1,0 +1,1533 @@
+{
+ "source": "BLS Occupational Employment and Wage Statistics",
+ "year": "2025",
+ "nationalMedian": 24.51,
+ "occupations": {
+  "11-1021": {
+   "title": "General and operations managers",
+   "p25": 34.77,
+   "p50": 50.85,
+   "p75": 80.42
+  },
+  "11-3021": {
+   "title": "Computer and information systems managers",
+   "p25": 66.38,
+   "p50": 84.2,
+   "p75": 106.12
+  },
+  "11-9021": {
+   "title": "Construction managers",
+   "p25": 42.57,
+   "p50": 55.28,
+   "p75": 72.91
+  },
+  "11-9041": {
+   "title": "Architectural and engineering managers",
+   "p25": 67,
+   "p50": 82.34,
+   "p75": 102.16
+  },
+  "11-9111": {
+   "title": "Medical and health services managers",
+   "p25": 45.53,
+   "p50": 59.55,
+   "p75": 79.85
+  },
+  "11-9141": {
+   "title": "Property and facility managers",
+   "p25": 24.39,
+   "p50": 33.65,
+   "p75": 47.07
+  },
+  "13-1020": {
+   "title": "Buyers and purchasing agents",
+   "p25": 29.23,
+   "p50": 37.36,
+   "p75": 48.47
+  },
+  "13-1041": {
+   "title": "Compliance officers",
+   "p25": 29.46,
+   "p50": 38.81,
+   "p75": 52.41
+  },
+  "13-1051": {
+   "title": "Cost estimators",
+   "p25": 29.4,
+   "p50": 37.86,
+   "p75": 48.97
+  },
+  "13-1071": {
+   "title": "Human resources specialists",
+   "p25": 28.18,
+   "p50": 36.51,
+   "p75": 47.78
+  },
+  "13-1081": {
+   "title": "Logisticians",
+   "p25": 30.98,
+   "p50": 39.58,
+   "p75": 51.05
+  },
+  "13-1082": {
+   "title": "Project management specialists",
+   "p25": 37.71,
+   "p50": 49.19,
+   "p75": 63.99
+  },
+  "13-1111": {
+   "title": "Management analysts",
+   "p25": 37.48,
+   "p50": 48.97,
+   "p75": 64.12
+  },
+  "13-1121": {
+   "title": "Event planners",
+   "p25": 22.58,
+   "p50": 29.41,
+   "p75": 37.88
+  },
+  "13-1151": {
+   "title": "Training and development specialists",
+   "p25": 24.09,
+   "p50": 33.31,
+   "p75": 45.7
+  },
+  "13-1161": {
+   "title": "Market research analysts",
+   "p25": 28.05,
+   "p50": 37.87,
+   "p75": 52.07
+  },
+  "13-2011": {
+   "title": "Accountants and auditors",
+   "p25": 32.22,
+   "p50": 40.23,
+   "p75": 52.8
+  },
+  "13-2051": {
+   "title": "Financial analysts",
+   "p25": 38.12,
+   "p50": 49.4,
+   "p75": 64.11
+  },
+  "15-1211": {
+   "title": "Computer systems analysts",
+   "p25": 39.84,
+   "p50": 50.89,
+   "p75": 64.48
+  },
+  "15-1212": {
+   "title": "Information security analysts",
+   "p25": 47.03,
+   "p50": 62.11,
+   "p75": 78.61
+  },
+  "15-1231": {
+   "title": "Computer network support specialists",
+   "p25": 28,
+   "p50": 36.64,
+   "p75": 47.48
+  },
+  "15-1232": {
+   "title": "Computer user support specialists",
+   "p25": 23.56,
+   "p50": 29.74,
+   "p75": 38
+  },
+  "15-1241": {
+   "title": "Computer network architects",
+   "p25": 50.3,
+   "p50": 64.45,
+   "p75": 80.86
+  },
+  "15-1242": {
+   "title": "Database administrators",
+   "p25": 38.28,
+   "p50": 50.3,
+   "p75": 65.13
+  },
+  "15-1244": {
+   "title": "Network and systems administrators",
+   "p25": 37.51,
+   "p50": 47.66,
+   "p75": 60.89
+  },
+  "15-1251": {
+   "title": "Computer programmers",
+   "p25": 36.47,
+   "p50": 48.26,
+   "p75": 62.83
+  },
+  "15-1252": {
+   "title": "Software developers",
+   "p25": 50.58,
+   "p50": 65.38,
+   "p75": 82.68
+  },
+  "15-1253": {
+   "title": "Software quality testers",
+   "p25": 38.61,
+   "p50": 50.14,
+   "p75": 64.03
+  },
+  "15-1254": {
+   "title": "Web developers",
+   "p25": 30.88,
+   "p50": 44.54,
+   "p75": 60.69
+  },
+  "15-1255": {
+   "title": "Web and digital interface designers",
+   "p25": 35.24,
+   "p50": 50,
+   "p75": 76.36
+  },
+  "15-1299": {
+   "title": "Computer occupations, all other",
+   "p25": 38.16,
+   "p50": 56.05,
+   "p75": 75.72
+  },
+  "15-2031": {
+   "title": "Operations research analysts",
+   "p25": 32.86,
+   "p50": 42.76,
+   "p75": 60.57
+  },
+  "15-2041": {
+   "title": "Statisticians",
+   "p25": 39.53,
+   "p50": 50.79,
+   "p75": 68.03
+  },
+  "15-2051": {
+   "title": "Data scientists",
+   "p25": 41.18,
+   "p50": 57.8,
+   "p75": 76.39
+  },
+  "17-1011": {
+   "title": "Architects",
+   "p25": 37.48,
+   "p50": 47.73,
+   "p75": 60.84
+  },
+  "17-1022": {
+   "title": "Surveyors",
+   "p25": 27.97,
+   "p50": 36.27,
+   "p75": 47.18
+  },
+  "17-2011": {
+   "title": "Aerospace engineers",
+   "p25": 51.02,
+   "p50": 64.89,
+   "p75": 81.58
+  },
+  "17-2051": {
+   "title": "Civil engineers",
+   "p25": 38.43,
+   "p50": 48.48,
+   "p75": 62.34
+  },
+  "17-2061": {
+   "title": "Computer hardware engineers",
+   "p25": 60.62,
+   "p50": 77.76,
+   "p75": 97.59
+  },
+  "17-2071": {
+   "title": "Electrical engineers",
+   "p25": 44.63,
+   "p50": 58,
+   "p75": 73.53
+  },
+  "17-2072": {
+   "title": "Electronics engineers",
+   "p25": 48.88,
+   "p50": 62.6,
+   "p75": 80.61
+  },
+  "17-2081": {
+   "title": "Environmental engineers",
+   "p25": 40.18,
+   "p50": 51.5,
+   "p75": 64.63
+  },
+  "17-2111": {
+   "title": "Health and safety engineers",
+   "p25": 43.72,
+   "p50": 55.36,
+   "p75": 68.74
+  },
+  "17-2112": {
+   "title": "Industrial engineers",
+   "p25": 40.19,
+   "p50": 49.25,
+   "p75": 62.14
+  },
+  "17-2141": {
+   "title": "Mechanical engineers",
+   "p25": 40.45,
+   "p50": 50.05,
+   "p75": 63.75
+  },
+  "17-2199": {
+   "title": "Engineers, all other",
+   "p25": 43.73,
+   "p50": 59.1,
+   "p75": 76.01
+  },
+  "17-3011": {
+   "title": "Drafters",
+   "p25": 26.76,
+   "p50": 31.8,
+   "p75": 38.88
+  },
+  "17-3022": {
+   "title": "Civil engineering technicians",
+   "p25": 24.76,
+   "p50": 31.23,
+   "p75": 38.78
+  },
+  "17-3023": {
+   "title": "Electrical engineering technicians",
+   "p25": 29.62,
+   "p50": 37.59,
+   "p75": 46.95
+  },
+  "17-3031": {
+   "title": "Surveying and mapping technicians",
+   "p25": 21.84,
+   "p50": 26.08,
+   "p75": 32.07
+  },
+  "19-1023": {
+   "title": "Wildlife biologists",
+   "p25": 29.41,
+   "p50": 36.91,
+   "p75": 46.2
+  },
+  "19-1031": {
+   "title": "Conservation scientists",
+   "p25": 27.74,
+   "p50": 35.1,
+   "p75": 44.02
+  },
+  "19-1042": {
+   "title": "Medical scientists",
+   "p25": 38.39,
+   "p50": 49.72,
+   "p75": 67.01
+  },
+  "19-2031": {
+   "title": "Chemists",
+   "p25": 33.39,
+   "p50": 43.87,
+   "p75": 60.36
+  },
+  "19-2041": {
+   "title": "Environmental scientists",
+   "p25": 31.01,
+   "p50": 39.53,
+   "p75": 51.91
+  },
+  "19-3033": {
+   "title": "Clinical psychologists",
+   "p25": 35.2,
+   "p50": 48.36,
+   "p75": 65
+  },
+  "19-3091": {
+   "title": "Anthropologists and archeologists",
+   "p25": 28.56,
+   "p50": 34.02,
+   "p75": 43.11
+  },
+  "19-4031": {
+   "title": "Chemical technicians",
+   "p25": 23.33,
+   "p50": 29.03,
+   "p75": 36.49
+  },
+  "19-4042": {
+   "title": "Environmental science technicians",
+   "p25": 22.03,
+   "p50": 26.49,
+   "p75": 33.61
+  },
+  "19-5011": {
+   "title": "Occupational health and safety specialists",
+   "p25": 33.44,
+   "p50": 43.34,
+   "p75": 53.7
+  },
+  "21-1018": {
+   "title": "Substance abuse and mental health counselors",
+   "p25": 22.65,
+   "p50": 28.53,
+   "p75": 36.8
+  },
+  "21-1022": {
+   "title": "Healthcare social workers",
+   "p25": 27.27,
+   "p50": 32.63,
+   "p75": 39.54
+  },
+  "21-1023": {
+   "title": "Mental health social workers",
+   "p25": 22.63,
+   "p50": 28.98,
+   "p75": 38.33
+  },
+  "21-2011": {
+   "title": "Clergy",
+   "p25": 23.2,
+   "p50": 29.24,
+   "p75": 36.85
+  },
+  "23-1011": {
+   "title": "Lawyers",
+   "p25": 49.51,
+   "p50": 76.76,
+   "p75": 106.43
+  },
+  "23-2011": {
+   "title": "Paralegals",
+   "p25": 24.2,
+   "p50": 30.24,
+   "p75": 38.5
+  },
+  "25-1194": {
+   "title": "Vocational instructors",
+   "p25": 24.19,
+   "p50": 30.68,
+   "p75": 39.6
+  },
+  "25-2021": {
+   "title": "Elementary school teachers",
+   "p25": 27.75,
+   "p50": 30.75,
+   "p75": 39.16
+  },
+  "25-3021": {
+   "title": "Self-enrichment teachers",
+   "p25": 17.49,
+   "p50": 22.5,
+   "p75": 30.39
+  },
+  "25-4022": {
+   "title": "Librarians",
+   "p25": 27.07,
+   "p50": 32.82,
+   "p75": 40.62
+  },
+  "25-9031": {
+   "title": "Instructional coordinators",
+   "p25": 29.22,
+   "p50": 37.23,
+   "p75": 47.51
+  },
+  "27-1024": {
+   "title": "Graphic designers",
+   "p25": 23.58,
+   "p50": 30.27,
+   "p75": 39.34
+  },
+  "27-3031": {
+   "title": "Public relations specialists",
+   "p25": 27.05,
+   "p50": 35.94,
+   "p75": 48.25
+  },
+  "27-3042": {
+   "title": "Technical writers",
+   "p25": 34.08,
+   "p50": 43.46,
+   "p75": 55.53
+  },
+  "27-3091": {
+   "title": "Interpreters and translators",
+   "p25": 22.37,
+   "p50": 28.93,
+   "p75": 38.86
+  },
+  "27-4011": {
+   "title": "Audio and video technicians",
+   "p25": 22.3,
+   "p50": 27.93,
+   "p75": 37.29
+  },
+  "27-4021": {
+   "title": "Photographers",
+   "p25": 17.33,
+   "p50": 21.47,
+   "p75": 30.16
+  },
+  "27-4032": {
+   "title": "Film and video editors",
+   "p25": 25.35,
+   "p50": 36.26,
+   "p75": 50.63
+  },
+  "29-1021": {
+   "title": "Dentists",
+   "p25": 60.44,
+   "p50": 82.19,
+   "p75": 107.71
+  },
+  "29-1051": {
+   "title": "Pharmacists",
+   "p25": 62.2,
+   "p50": 67.75,
+   "p75": 77.81
+  },
+  "29-1071": {
+   "title": "Physician assistants",
+   "p25": 58.02,
+   "p50": 65.33,
+   "p75": 78.84
+  },
+  "29-1122": {
+   "title": "Occupational therapists",
+   "p25": 39.67,
+   "p50": 48.24,
+   "p75": 56.09
+  },
+  "29-1123": {
+   "title": "Physical therapists",
+   "p25": 41.42,
+   "p50": 49.4,
+   "p75": 58.25
+  },
+  "29-1127": {
+   "title": "Speech-language pathologists",
+   "p25": 37.37,
+   "p50": 47.05,
+   "p75": 55.08
+  },
+  "29-1131": {
+   "title": "Veterinarians",
+   "p25": 48.78,
+   "p50": 62.55,
+   "p75": 79.87
+  },
+  "29-1141": {
+   "title": "Registered nurses",
+   "p25": 38.62,
+   "p50": 46.9,
+   "p75": 54.02
+  },
+  "29-1171": {
+   "title": "Nurse practitioners",
+   "p25": 56.73,
+   "p50": 63.61,
+   "p75": 75.34
+  },
+  "29-1215": {
+   "title": "Family medicine physicians",
+   "p25": 78.09,
+   "p50": 117.39,
+   "p75": 160.71
+  },
+  "29-1223": {
+   "title": "Psychiatrists",
+   "p25": 74.11,
+   "p50": 135.51,
+   "p75": 174.39
+  },
+  "29-1224": {
+   "title": "Radiologists",
+   "p25": 104.23,
+   "p50": 202.34,
+   "p75": 243.27
+  },
+  "29-1229": {
+   "title": "Physicians, all other",
+   "p25": 49.48,
+   "p50": 127.85,
+   "p75": 182.1
+  },
+  "29-1292": {
+   "title": "Dental hygienists",
+   "p25": 40.18,
+   "p50": 47.16,
+   "p75": 52.16
+  },
+  "29-2010": {
+   "title": "Clinical laboratory technologists",
+   "p25": 22.91,
+   "p50": 30.26,
+   "p75": 39.16
+  },
+  "29-2034": {
+   "title": "Radiologic technologists",
+   "p25": 31.16,
+   "p50": 38.52,
+   "p75": 47.47
+  },
+  "29-2042": {
+   "title": "Emergency medical technicians",
+   "p25": 18.25,
+   "p50": 21.38,
+   "p75": 24.09
+  },
+  "29-2052": {
+   "title": "Pharmacy technicians",
+   "p25": 18.2,
+   "p50": 22,
+   "p75": 24.04
+  },
+  "29-2061": {
+   "title": "Licensed practical nurses",
+   "p25": 28.37,
+   "p50": 30.96,
+   "p75": 36.55
+  },
+  "29-2072": {
+   "title": "Medical records specialists",
+   "p25": 20.91,
+   "p50": 24.59,
+   "p75": 31.17
+  },
+  "29-9021": {
+   "title": "Health information technologists",
+   "p25": 23.53,
+   "p50": 32.7,
+   "p75": 45.98
+  },
+  "31-1120": {
+   "title": "Home health and personal care aides",
+   "p25": 15.35,
+   "p50": 17.21,
+   "p75": 18.98
+  },
+  "31-1131": {
+   "title": "Nursing assistants",
+   "p25": 17.91,
+   "p50": 20.32,
+   "p75": 22.7
+  },
+  "31-9091": {
+   "title": "Dental assistants",
+   "p25": 21.32,
+   "p50": 23.11,
+   "p75": 27.93
+  },
+  "31-9092": {
+   "title": "Medical assistants",
+   "p25": 18.5,
+   "p50": 21.97,
+   "p75": 23.65
+  },
+  "31-9097": {
+   "title": "Phlebotomists",
+   "p25": 18.36,
+   "p50": 21.75,
+   "p75": 23.53
+  },
+  "33-1012": {
+   "title": "Police supervisors",
+   "p25": 39.35,
+   "p50": 50.98,
+   "p75": 63.76
+  },
+  "33-2011": {
+   "title": "Firefighters",
+   "p25": 21.39,
+   "p50": 28.5,
+   "p75": 37.14
+  },
+  "33-3051": {
+   "title": "Police officers",
+   "p25": 28.5,
+   "p50": 36.64,
+   "p75": 46.93
+  },
+  "33-9032": {
+   "title": "Security guards",
+   "p25": 16.93,
+   "p50": 18.28,
+   "p75": 22.21
+  },
+  "33-3012": {
+   "title": "Correctional officers",
+   "p25": 23.38,
+   "p50": 28.34,
+   "p75": 36.47
+  },
+  "35-1011": {
+   "title": "Chefs and head cooks",
+   "p25": 23.29,
+   "p50": 30.03,
+   "p75": 37.86
+  },
+  "35-2012": {
+   "title": "Cooks, institution and cafeteria",
+   "p25": 15.6,
+   "p50": 18.01,
+   "p75": 21.54
+  },
+  "35-2021": {
+   "title": "Food preparation workers",
+   "p25": 14.4,
+   "p50": 16.98,
+   "p75": 18.53
+  },
+  "35-9011": {
+   "title": "Dining room attendants",
+   "p25": 13.62,
+   "p50": 16.34,
+   "p75": 17.91
+  },
+  "37-1011": {
+   "title": "Housekeeping and janitorial supervisors",
+   "p25": 19.28,
+   "p50": 23.61,
+   "p75": 30.1
+  },
+  "37-1012": {
+   "title": "Landscaping supervisors",
+   "p25": 22.79,
+   "p50": 28.09,
+   "p75": 34.9
+  },
+  "37-2011": {
+   "title": "Janitors and cleaners",
+   "p25": 15.5,
+   "p50": 17.71,
+   "p75": 21.18
+  },
+  "37-2012": {
+   "title": "Maids and housekeeping cleaners",
+   "p25": 14.59,
+   "p50": 17.07,
+   "p75": 19.03
+  },
+  "37-2021": {
+   "title": "Pest control workers",
+   "p25": 18,
+   "p50": 21.75,
+   "p75": 23.85
+  },
+  "37-3011": {
+   "title": "Landscaping and groundskeeping workers",
+   "p25": 17.4,
+   "p50": 18.82,
+   "p75": 22.52
+  },
+  "37-3012": {
+   "title": "Pesticide handlers, vegetation",
+   "p25": 18.83,
+   "p50": 22.28,
+   "p75": 24.63
+  },
+  "37-3013": {
+   "title": "Tree trimmers and pruners",
+   "p25": 21.56,
+   "p50": 24.5,
+   "p75": 30.72
+  },
+  "39-9011": {
+   "title": "Childcare workers",
+   "p25": 14.12,
+   "p50": 16.82,
+   "p75": 18.55
+  },
+  "39-9032": {
+   "title": "Recreation workers",
+   "p25": 15.28,
+   "p50": 17.58,
+   "p75": 20.9
+  },
+  "41-3091": {
+   "title": "Sales representatives of services",
+   "p25": 22.92,
+   "p50": 33.65,
+   "p75": 48.31
+  },
+  "43-1011": {
+   "title": "Office supervisors",
+   "p25": 26.9,
+   "p50": 33.41,
+   "p75": 40.91
+  },
+  "43-3031": {
+   "title": "Bookkeeping clerks",
+   "p25": 20.92,
+   "p50": 24.36,
+   "p75": 29.55
+  },
+  "43-4051": {
+   "title": "Customer service representatives",
+   "p25": 17.72,
+   "p50": 21.53,
+   "p75": 24.89
+  },
+  "43-4171": {
+   "title": "Receptionists",
+   "p25": 16.33,
+   "p50": 18.27,
+   "p75": 21.7
+  },
+  "43-5031": {
+   "title": "Public safety telecommunicators",
+   "p25": 21.74,
+   "p50": 25.5,
+   "p75": 30.9
+  },
+  "43-5021": {
+   "title": "Couriers and messengers",
+   "p25": 17.34,
+   "p50": 18.85,
+   "p75": 21.77
+  },
+  "43-5071": {
+   "title": "Shipping and receiving clerks",
+   "p25": 18.37,
+   "p50": 21.76,
+   "p75": 24.79
+  },
+  "43-6011": {
+   "title": "Executive assistants",
+   "p25": 29.52,
+   "p50": 36.82,
+   "p75": 45.38
+  },
+  "43-6014": {
+   "title": "Administrative assistants",
+   "p25": 18.67,
+   "p50": 22.86,
+   "p75": 27.89
+  },
+  "43-9021": {
+   "title": "Data entry keyers",
+   "p25": 17.19,
+   "p50": 19.88,
+   "p75": 23.27
+  },
+  "43-9061": {
+   "title": "Office clerks, general",
+   "p25": 17.48,
+   "p50": 21.64,
+   "p75": 26.11
+  },
+  "45-4011": {
+   "title": "Forest and conservation workers",
+   "p25": 18,
+   "p50": 21,
+   "p75": 22
+  },
+  "47-1011": {
+   "title": "Construction supervisors",
+   "p25": 30.48,
+   "p50": 38.42,
+   "p75": 48.78
+  },
+  "47-2031": {
+   "title": "Carpenters",
+   "p25": 23.32,
+   "p50": 29.12,
+   "p75": 36.94
+  },
+  "47-2051": {
+   "title": "Cement masons",
+   "p25": 22.6,
+   "p50": 27.41,
+   "p75": 32.15
+  },
+  "47-2061": {
+   "title": "Construction laborers",
+   "p25": 18.57,
+   "p50": 22.66,
+   "p75": 28.72
+  },
+  "47-2073": {
+   "title": "Construction equipment operators",
+   "p25": 23.4,
+   "p50": 28.78,
+   "p75": 37.1
+  },
+  "47-2081": {
+   "title": "Drywall installers",
+   "p25": 22.81,
+   "p50": 28.33,
+   "p75": 35.69
+  },
+  "47-2111": {
+   "title": "Electricians",
+   "p25": 23.76,
+   "p50": 30.38,
+   "p75": 40.36
+  },
+  "47-2141": {
+   "title": "Painters, construction",
+   "p25": 21.46,
+   "p50": 23.75,
+   "p75": 29.65
+  },
+  "47-2152": {
+   "title": "Plumbers and pipefitters",
+   "p25": 24.13,
+   "p50": 30.67,
+   "p75": 40.92
+  },
+  "47-2181": {
+   "title": "Roofers",
+   "p25": 22.24,
+   "p50": 26.65,
+   "p75": 31.44
+  },
+  "47-2211": {
+   "title": "Sheet metal workers",
+   "p25": 22.99,
+   "p50": 29.71,
+   "p75": 39.24
+  },
+  "47-2221": {
+   "title": "Structural iron and steel workers",
+   "p25": 23.98,
+   "p50": 30.18,
+   "p75": 39.74
+  },
+  "47-4011": {
+   "title": "Construction and building inspectors",
+   "p25": 28.3,
+   "p50": 35.91,
+   "p75": 45.54
+  },
+  "47-4021": {
+   "title": "Elevator installers and repairers",
+   "p25": 38.12,
+   "p50": 52.84,
+   "p75": 65.25
+  },
+  "47-4041": {
+   "title": "Hazardous materials removal workers",
+   "p25": 21.5,
+   "p50": 23.78,
+   "p75": 29.58
+  },
+  "47-4051": {
+   "title": "Highway maintenance workers",
+   "p25": 20.91,
+   "p50": 24.16,
+   "p75": 29.35
+  },
+  "47-4071": {
+   "title": "Septic and sewer servicers",
+   "p25": 20.93,
+   "p50": 23.98,
+   "p75": 29.36
+  },
+  "49-1011": {
+   "title": "Mechanics supervisors",
+   "p25": 30.14,
+   "p50": 38.39,
+   "p75": 48.73
+  },
+  "49-2011": {
+   "title": "Computer and office machine repairers",
+   "p25": 18.7,
+   "p50": 22.99,
+   "p75": 28.78
+  },
+  "49-2022": {
+   "title": "Telecom equipment installers",
+   "p25": 24.92,
+   "p50": 30.72,
+   "p75": 39.27
+  },
+  "49-2094": {
+   "title": "Commercial electronics repairers",
+   "p25": 28.86,
+   "p50": 35.62,
+   "p75": 42.65
+  },
+  "49-2098": {
+   "title": "Security and fire alarm installers",
+   "p25": 22.99,
+   "p50": 28.88,
+   "p75": 35.43
+  },
+  "49-3011": {
+   "title": "Aircraft mechanics",
+   "p25": 30.11,
+   "p50": 38.4,
+   "p75": 47.66
+  },
+  "49-3023": {
+   "title": "Automotive technicians",
+   "p25": 18.7,
+   "p50": 24.34,
+   "p75": 33.86
+  },
+  "49-3031": {
+   "title": "Diesel mechanics",
+   "p25": 24.3,
+   "p50": 29.7,
+   "p75": 36.29
+  },
+  "49-3042": {
+   "title": "Mobile heavy equipment mechanics",
+   "p25": 27.39,
+   "p50": 31.5,
+   "p75": 38.11
+  },
+  "49-9021": {
+   "title": "HVAC mechanics",
+   "p25": 23.25,
+   "p50": 29.33,
+   "p75": 37.05
+  },
+  "49-9041": {
+   "title": "Industrial machinery mechanics",
+   "p25": 26.45,
+   "p50": 31.02,
+   "p75": 37.88
+  },
+  "49-9051": {
+   "title": "Power-line installers",
+   "p25": 32.34,
+   "p50": 45.83,
+   "p75": 52.76
+  },
+  "49-9052": {
+   "title": "Telecom line installers",
+   "p25": 26.11,
+   "p50": 35.73,
+   "p75": 46.08
+  },
+  "49-9062": {
+   "title": "Medical equipment repairers",
+   "p25": 22.82,
+   "p50": 29.64,
+   "p75": 37.74
+  },
+  "49-9071": {
+   "title": "Maintenance and repair workers, general",
+   "p25": 19.64,
+   "p50": 23.84,
+   "p75": 30.1
+  },
+  "51-1011": {
+   "title": "Production supervisors",
+   "p25": 28.19,
+   "p50": 35.79,
+   "p75": 44.08
+  },
+  "51-2090": {
+   "title": "Assemblers and fabricators",
+   "p25": 17.97,
+   "p50": 21.47,
+   "p75": 24.61
+  },
+  "51-4041": {
+   "title": "Machinists",
+   "p25": 22.87,
+   "p50": 28.24,
+   "p75": 32.55
+  },
+  "51-4121": {
+   "title": "Welders",
+   "p25": 22.5,
+   "p50": 25.84,
+   "p75": 30.29
+  },
+  "51-6011": {
+   "title": "Laundry workers",
+   "p25": 14.6,
+   "p50": 16.78,
+   "p75": 18.06
+  },
+  "51-6052": {
+   "title": "Tailors and sewers",
+   "p25": 16.94,
+   "p50": 20.02,
+   "p75": 24.14
+  },
+  "51-8021": {
+   "title": "Boiler operators",
+   "p25": 30.37,
+   "p50": 37.8,
+   "p75": 48.63
+  },
+  "51-8031": {
+   "title": "Water and wastewater treatment operators",
+   "p25": 23.1,
+   "p50": 28.86,
+   "p75": 35.95
+  },
+  "51-9061": {
+   "title": "Quality control inspectors",
+   "p25": 19.18,
+   "p50": 23.35,
+   "p75": 29.54
+  },
+  "51-9083": {
+   "title": "Ophthalmic laboratory technicians",
+   "p25": 17.53,
+   "p50": 18.97,
+   "p75": 22.6
+  },
+  "53-1047": {
+   "title": "Transportation supervisors",
+   "p25": 24.07,
+   "p50": 30.23,
+   "p75": 37.58
+  },
+  "53-2012": {
+   "title": "Commercial pilots",
+   "p25": 40.64,
+   "p50": 59.24,
+   "p75": 91.56
+  },
+  "53-3032": {
+   "title": "Heavy truck drivers",
+   "p25": 23.06,
+   "p50": 28.19,
+   "p75": 33.23
+  },
+  "53-3033": {
+   "title": "Light truck drivers",
+   "p25": 17.92,
+   "p50": 21.57,
+   "p75": 25.15
+  },
+  "53-3053": {
+   "title": "Shuttle drivers and chauffeurs",
+   "p25": 15.73,
+   "p50": 17.93,
+   "p75": 21.97
+  },
+  "53-5021": {
+   "title": "Captains and pilots of vessels",
+   "p25": 30.71,
+   "p50": 44.45,
+   "p75": 61.14
+  },
+  "53-7051": {
+   "title": "Forklift operators",
+   "p25": 19.24,
+   "p50": 22.32,
+   "p75": 26.33
+  },
+  "53-7062": {
+   "title": "Laborers and material movers",
+   "p25": 17.35,
+   "p50": 19.35,
+   "p75": 22.56
+  },
+  "53-7065": {
+   "title": "Stockers and order fillers",
+   "p25": 16.56,
+   "p50": 17.95,
+   "p75": 21.47
+  },
+  "53-7081": {
+   "title": "Refuse collectors",
+   "p25": 18.79,
+   "p50": 23.89,
+   "p75": 29.82
+  },
+  "11-3012": {
+   "title": "Administrative services managers",
+   "p25": 41.57,
+   "p50": 54.87,
+   "p75": 75.69
+  },
+  "11-9121": {
+   "title": "Natural sciences managers",
+   "p25": 57.42,
+   "p50": 80.39,
+   "p75": 106.51
+  },
+  "11-9151": {
+   "title": "Social and community service managers",
+   "p25": 30.91,
+   "p50": 38.65,
+   "p75": 49.61
+  },
+  "13-1031": {
+   "title": "Claims examiners and investigators",
+   "p25": 29.4,
+   "p50": 37.5,
+   "p75": 47.13
+  },
+  "13-1199": {
+   "title": "Business operations specialists",
+   "p25": 30.12,
+   "p50": 39.93,
+   "p75": 54.81
+  },
+  "13-2020": {
+   "title": "Property appraisers and assessors",
+   "p25": 24.51,
+   "p50": 32.67,
+   "p75": 44.6
+  },
+  "13-2099": {
+   "title": "Financial specialists",
+   "p25": 29.47,
+   "p50": 38.99,
+   "p75": 53.08
+  },
+  "15-1221": {
+   "title": "Computer and information research scientists",
+   "p25": 49.79,
+   "p50": 67.45,
+   "p75": 90.72
+  },
+  "15-1243": {
+   "title": "Database architects",
+   "p25": 52.58,
+   "p50": 67.07,
+   "p75": 81.39
+  },
+  "15-2021": {
+   "title": "Mathematicians",
+   "p25": 42.58,
+   "p50": 60.92,
+   "p75": 75.49
+  },
+  "17-2021": {
+   "title": "Agricultural engineers",
+   "p25": 39.55,
+   "p50": 47.4,
+   "p75": 60.04
+  },
+  "17-2031": {
+   "title": "Bioengineers",
+   "p25": 41.82,
+   "p50": 52.58,
+   "p75": 65.68
+  },
+  "17-2041": {
+   "title": "Chemical engineers",
+   "p25": 47.03,
+   "p50": 60.12,
+   "p75": 75.57
+  },
+  "17-2121": {
+   "title": "Marine engineers and naval architects",
+   "p25": 47.71,
+   "p50": 53.96,
+   "p75": 66.2
+  },
+  "17-2131": {
+   "title": "Materials engineers",
+   "p25": 42.35,
+   "p50": 54.26,
+   "p75": 68.61
+  },
+  "17-2151": {
+   "title": "Mining and geological engineers",
+   "p25": 41,
+   "p50": 51.07,
+   "p75": 65.67
+  },
+  "17-2161": {
+   "title": "Nuclear engineers",
+   "p25": 52.26,
+   "p50": 64.41,
+   "p75": 78.67
+  },
+  "17-1021": {
+   "title": "Cartographers and photogrammetrists",
+   "p25": 31.57,
+   "p50": 39.13,
+   "p75": 49.02
+  },
+  "17-3024": {
+   "title": "Electro-mechanical and mechatronics technicians",
+   "p25": 28.74,
+   "p50": 35.53,
+   "p75": 42.57
+  },
+  "17-3026": {
+   "title": "Industrial engineering technicians",
+   "p25": 26.81,
+   "p50": 31.79,
+   "p75": 38.59
+  },
+  "17-3027": {
+   "title": "Mechanical engineering technicians",
+   "p25": 28.61,
+   "p50": 35.82,
+   "p75": 42.36
+  },
+  "19-1013": {
+   "title": "Soil and plant scientists",
+   "p25": 29.65,
+   "p50": 37.91,
+   "p75": 49.88
+  },
+  "19-1022": {
+   "title": "Microbiologists",
+   "p25": 32.26,
+   "p50": 42.3,
+   "p75": 58.82
+  },
+  "19-1029": {
+   "title": "Biological scientists",
+   "p25": 36.92,
+   "p50": 47.56,
+   "p75": 61.38
+  },
+  "19-1032": {
+   "title": "Foresters",
+   "p25": 30.15,
+   "p50": 36.73,
+   "p75": 44.06
+  },
+  "19-1041": {
+   "title": "Epidemiologists",
+   "p25": 34.18,
+   "p50": 41.93,
+   "p75": 54.15
+  },
+  "19-2012": {
+   "title": "Physicists",
+   "p25": 53.71,
+   "p50": 82.81,
+   "p75": 107.1
+  },
+  "19-2021": {
+   "title": "Atmospheric scientists",
+   "p25": 35.26,
+   "p50": 47.63,
+   "p75": 62.48
+  },
+  "19-2032": {
+   "title": "Materials scientists",
+   "p25": 43.26,
+   "p50": 56.63,
+   "p75": 72.38
+  },
+  "19-2042": {
+   "title": "Geoscientists",
+   "p25": 36.11,
+   "p50": 49,
+   "p75": 67.01
+  },
+  "19-2043": {
+   "title": "Hydrologists",
+   "p25": 37.12,
+   "p50": 46.44,
+   "p75": 59.06
+  },
+  "19-3011": {
+   "title": "Economists",
+   "p25": 42.95,
+   "p50": 59.96,
+   "p75": 84
+  },
+  "19-3022": {
+   "title": "Survey researchers",
+   "p25": 24.65,
+   "p50": 33.4,
+   "p75": 47.96
+  },
+  "19-3034": {
+   "title": "School psychologists",
+   "p25": 37.25,
+   "p50": 46.15,
+   "p75": 57.84
+  },
+  "19-3051": {
+   "title": "Urban and regional planners",
+   "p25": 34.63,
+   "p50": 42.94,
+   "p75": 52.9
+  },
+  "19-3093": {
+   "title": "Historians",
+   "p25": 27.54,
+   "p50": 36.9,
+   "p75": 48.07
+  },
+  "19-4021": {
+   "title": "Biological technicians",
+   "p25": 23.14,
+   "p50": 27.65,
+   "p75": 34.39
+  },
+  "19-4061": {
+   "title": "Social science research assistants",
+   "p25": 23.38,
+   "p50": 29.81,
+   "p75": 37.38
+  },
+  "19-4071": {
+   "title": "Forest and conservation technicians",
+   "p25": 22.77,
+   "p50": 26.23,
+   "p75": 32.98
+  },
+  "21-1021": {
+   "title": "Child, family and school social workers",
+   "p25": 23.21,
+   "p50": 28.63,
+   "p75": 36.57
+  },
+  "21-1093": {
+   "title": "Social and human service assistants",
+   "p25": 18.34,
+   "p50": 22.08,
+   "p75": 26.13
+  },
+  "23-1021": {
+   "title": "Hearing officers and adjudicators",
+   "p25": 39.01,
+   "p50": 56.67,
+   "p75": 76.77
+  },
+  "25-2031": {
+   "title": "Secondary school teachers",
+   "p25": 28.84,
+   "p50": 34.63,
+   "p75": 44.5
+  },
+  "25-9045": {
+   "title": "Teaching assistants",
+   "p25": 14.93,
+   "p50": 17.68,
+   "p75": 21.81
+  },
+  "29-1031": {
+   "title": "Dietitians and nutritionists",
+   "p25": 30.33,
+   "p50": 36.73,
+   "p75": 42.95
+  },
+  "29-1041": {
+   "title": "Optometrists",
+   "p25": 52.59,
+   "p50": 65.66,
+   "p75": 79.39
+  },
+  "29-1126": {
+   "title": "Respiratory therapists",
+   "p25": 35.83,
+   "p50": 39.56,
+   "p75": 47.47
+  },
+  "29-1151": {
+   "title": "Nurse anesthetists",
+   "p25": 99.39,
+   "p50": 113.75,
+   "p75": 141.51
+  },
+  "29-2032": {
+   "title": "Diagnostic medical sonographers",
+   "p25": 38.67,
+   "p50": 46.44,
+   "p75": 51.41
+  },
+  "29-2055": {
+   "title": "Surgical technologists",
+   "p25": 26.29,
+   "p50": 31.08,
+   "p75": 38.34
+  },
+  "27-1025": {
+   "title": "Interior designers",
+   "p25": 24.92,
+   "p50": 32.31,
+   "p75": 41.22
+  },
+  "27-3043": {
+   "title": "Writers and authors",
+   "p25": 28,
+   "p50": 36.98,
+   "p75": 49.01
+  },
+  "27-3041": {
+   "title": "Editors",
+   "p25": 27.55,
+   "p50": 37.46,
+   "p75": 51.01
+  },
+  "49-9044": {
+   "title": "Millwrights",
+   "p25": 27.11,
+   "p50": 31.59,
+   "p75": 39.18
+  },
+  "49-9098": {
+   "title": "Repair helpers",
+   "p25": 16.78,
+   "p50": 19.05,
+   "p75": 22.55
+  },
+  "53-2021": {
+   "title": "Air traffic controllers",
+   "p25": 50.25,
+   "p50": 71.19,
+   "p75": 91.62
+  },
+  "53-5011": {
+   "title": "Sailors and marine oilers",
+   "p25": 19.92,
+   "p50": 24.77,
+   "p75": 32.5
+  }
+ },
+ "states": {
+  "AL": 0.86,
+  "AK": 1.103,
+  "AZ": 0.984,
+  "AR": 0.808,
+  "CA": 1.161,
+  "CO": 1.086,
+  "CT": 1.09,
+  "DE": 1.028,
+  "DC": 1.188,
+  "FL": 0.933,
+  "GA": 0.932,
+  "HI": 1.067,
+  "ID": 0.929,
+  "IL": 1.032,
+  "IN": 0.944,
+  "IA": 0.937,
+  "KS": 0.904,
+  "KY": 0.891,
+  "LA": 0.836,
+  "ME": 0.994,
+  "MD": 1.052,
+  "MA": 1.146,
+  "MI": 0.959,
+  "MN": 1.063,
+  "MS": 0.802,
+  "MO": 0.926,
+  "MT": 0.953,
+  "NE": 0.927,
+  "NV": 0.98,
+  "NH": 1.039,
+  "NJ": 1.108,
+  "NM": 0.931,
+  "NY": 1.124,
+  "NC": 0.923,
+  "ND": 0.979,
+  "OH": 0.958,
+  "OK": 0.863,
+  "OR": 1.102,
+  "PA": 0.969,
+  "RI": 1.058,
+  "SC": 0.901,
+  "SD": 0.914,
+  "TN": 0.914,
+  "TX": 0.921,
+  "UT": 0.961,
+  "VT": 1.017,
+  "VA": 1.004,
+  "WA": 1.203,
+  "WV": 0.84,
+  "WI": 0.997,
+  "WY": 0.947,
+  "PR": 0.58,
+  "GU": 0.688,
+  "VI": 0.813
+ }
+}

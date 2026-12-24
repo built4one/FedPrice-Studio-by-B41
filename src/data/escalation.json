@@ -1,0 +1,5 @@
+{
+  "source": "BLS Employment Cost Index, private industry wages and salaries, 12-month change (CIU2020000000000A), fourth quarter; latest quarter for 2026",
+  "annualPercent": { "2015": 2.1, "2016": 2.3, "2017": 2.8, "2018": 3.1, "2019": 3.0, "2020": 2.8, "2021": 5.0, "2022": 5.1, "2023": 4.3, "2024": 3.7, "2025": 3.3, "2026": 3.1 },
+  "futurePercent": 3.0
+}

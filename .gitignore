@@ -1,7 +1,9 @@
-node_modules/
-.next/
-coverage/
-.DS_Store
-*.log
+node_modules
+.next
 .env*
 !.env.example
+.data
+next-env.d.ts
+*.tsbuildinfo
+coverage
+.vercel
