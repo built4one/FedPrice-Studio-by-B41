@@ -1,0 +1,81 @@
+@import "tailwindcss";
+@import "@fontsource-variable/public-sans";
+
+@theme {
+  --font-sans: "Public Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-paper: #f6f7f4;
+  --color-card: #ffffff;
+  --color-ink: #16222c;
+  --color-soft: #53616c;
+  --color-line: #dbdfd8;
+  --color-accent: #0c5a48;
+  --color-accent-dark: #08453a;
+  --color-wash: #e6f0ec;
+  --color-warn: #8a4b00;
+  --color-warn-wash: #fdf3e2;
+  --color-bad: #a3261c;
+  --color-bad-wash: #fcebe9;
+  /* Price stack. The order is fixed and was checked for color blindness; keep a label or legend beside it. */
+  --color-stack-pay: #0f7d5c;
+  --color-stack-fringe: #d98e04;
+  --color-stack-overhead: #2a78d6;
+  --color-stack-costs: #d4552a;
+  --color-stack-ga: #6a4ce2;
+  --color-stack-profit: #0f9bab;
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-sans); font-size: 16px; line-height: 1.5; }
+  h1, h2, h3 { text-wrap: balance; font-weight: 650; letter-spacing: -0.012em; }
+  a { color: var(--color-accent); text-underline-offset: 3px; }
+  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; border-radius: 4px; }
+  button, summary, label:has(input[type="checkbox"], input[type="radio"]) { cursor: pointer; }
+  button:disabled { cursor: default; opacity: 0.55; }
+  dialog::backdrop { background: rgb(22 34 44 / 0.45); }
+  input[type="checkbox"], input[type="radio"] { accent-color: var(--color-accent); width: 18px; height: 18px; flex: none; }
+}
+
+@layer components {
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 0 16px; border-radius: 8px; font-weight: 600; font-size: 15px; background: var(--color-accent); color: white; text-decoration: none; white-space: nowrap; }
+  .btn:hover:not(:disabled) { background: var(--color-accent-dark); }
+  .btn-plain { background: var(--color-card); color: var(--color-ink); border: 1px solid #b9c0b8; }
+  .btn-plain:hover:not(:disabled) { background: #eef0ec; }
+  .btn-small { min-height: 34px; padding: 0 12px; font-size: 14px; }
+  .field { width: 100%; min-height: 42px; padding: 0 12px; border: 1px solid #8d978e; border-radius: 8px; background: white; font-size: 16px; color: var(--color-ink); }
+  textarea.field { padding: 10px 12px; line-height: 1.5; }
+  .field-small { min-height: 36px; padding: 0 8px; font-size: 15px; }
+  .field-num { text-align: right; font-variant-numeric: tabular-nums; }
+  /* Inputs inside a table row stay quiet until you point at them. */
+  .field-quiet { border-color: transparent; background: transparent; }
+  tr:hover .field-quiet:not(:disabled), li:hover > .field-quiet, .field-quiet:hover:not(:disabled) { border-color: #b9c0b8; background: white; }
+  .field-quiet:focus { border-color: #8d978e; background: white; }
+  .field:disabled { background: #f1f3ef; border-color: var(--color-line); opacity: 1; }
+  .field-quiet:disabled { background: transparent; border-color: transparent; }
+  .panel { background: var(--color-card); border: 1px solid var(--color-line); border-radius: 12px; }
+  .num { font-variant-numeric: tabular-nums; }
+  .link-btn { color: var(--color-accent); text-decoration: underline; text-underline-offset: 3px; font-weight: 550; min-height: 28px; }
+  .label { display: grid; gap: 4px; font-size: 14px; font-weight: 600; align-content: start; }
+  .label > * { font-weight: 400; }
+  .th { padding: 8px; font-size: 13px; font-weight: 600; color: var(--color-soft); text-align: right; vertical-align: bottom; }
+  .th:first-child { text-align: left; padding-left: 16px; }
+  .td { padding: 6px 8px; vertical-align: top; }
+}
+
+/* On a phone each row of a wide table becomes a small card with its own labels. */
+@media (max-width: 47.99rem) {
+  .rows thead { display: none; }
+  .rows, .rows tbody { display: block; }
+  .rows tr { display: block; padding: 12px 16px; border-top: 1px solid var(--color-line); }
+  .rows td { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 3px 0; }
+  .rows td > .field { max-width: 170px; }
+  .rows td:first-child, .rows td.whole { display: block; }
+  .rows td:first-child > .field { max-width: none; }
+  .rows td[data-label]::before { content: attr(data-label); color: var(--color-soft); font-size: 14px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pulse { animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: 0.35; } }
+  .stack span { transition: flex-basis 0.25s ease, flex-grow 0.25s ease; }
+}

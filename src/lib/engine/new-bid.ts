@@ -67,3 +67,24 @@ export function tripCost(t: { trips: number; people: number; nights: number; air
   const mealDays = t.nights > 0 ? t.nights - 1 + 2 * 0.75 : 0.75;
   return Math.round(t.trips * t.people * (t.airfare + t.ground + t.lodging * t.nights + t.meals * mealDays) * 100) / 100;
 }
+
+/** Hours in a line's first period with any, as a yearly figure, and whether every period runs at that same level. */
+export function yearlyHours(bid: Pick<Bid, "periods">, line: Pick<LaborLine, "hours">): { perYear: number; steady: boolean } {
+  const rates = bid.periods.map((p) => ((line.hours[p.id] ?? 0) * 12) / p.months);
+  const perYear = rates.find((r) => r > 0) ?? 0;
+  return { perYear, steady: rates.every((r) => Math.abs(r - perYear) < 1) };
+}
+
+/** Renames a role. A pay estimate that was only ever a guess follows the new title. */
+export function renameLabor(bid: Bid, line: LaborLine, title: string): LaborLine {
+  const soc = line.soc === matchOccupation(line.title) || !line.soc ? matchOccupation(title) : line.soc;
+  const level = line.level === guessLevel(line.title) ? guessLevel(title) : line.level;
+  return estimatePay(bid, { ...line, title, soc, level });
+}
+
+/** Refreshes the market estimate unless the person has typed their own pay. */
+export function estimatePay(bid: Bid, line: LaborLine): LaborLine {
+  if (line.payOrigin === "yours" || line.payOrigin === "solicitation") return line;
+  const range = rangeFor(line, bid.basics.state);
+  return range ? { ...line, pay: suggestedPay(range, line.level), payOrigin: "bls" } : { ...line, payOrigin: "placeholder" };
+}
