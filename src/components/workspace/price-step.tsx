@@ -191,7 +191,7 @@ function PriceToWin({ store, locked, signedIn, reading }: { store: BidStore; loc
           <p className="text-sm text-soft">{t.asOf && `As of ${shortDate(t.asOf)}. `}{t.url && <a href={t.url} target="_blank" rel="noreferrer">Open the full analysis</a>}</p>
         </>
       ) : (
-        <p className="mt-1 max-w-2xl text-[15px] text-soft">Estimates what is likely to win from past awards. It gets the solicitation, your total hours and your travel and materials total. It never gets your pay, your rates or your price.</p>
+        <p className="mt-1 max-w-2xl text-[15px] text-soft">Estimates what is likely to win from past awards. It gets the solicitation, your total hours and your travel and materials total. It never gets your pay, your rates or your price. Don&apos;t use it on controlled information (CUI) unless your company allows it.</p>
       )}
       {empty && <p role="status" className="mt-2 rounded-lg bg-warn-wash px-3 py-2 text-[15px]">Not enough evidence for a number yet. {empty.summary} {empty.url && <a href={empty.url} target="_blank" rel="noreferrer">See what it found</a>}</p>}
       {error && <div className="mt-2"><Problem>{error}</Problem></div>}

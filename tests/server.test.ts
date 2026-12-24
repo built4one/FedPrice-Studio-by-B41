@@ -6,13 +6,15 @@ import { calculate } from "@/lib/engine/calculate";
 import { sampleBid } from "@/lib/sample";
 import type { Member } from "@/lib/server/session";
 
-// Runs the real SQL on an in-process Postgres in a throwaway folder.
+// Runs the real SQL on an in-process Postgres in a throwaway folder. Set TEST_DATABASE_URL to run it on an empty
+// Postgres database that already has db/001_init.sql instead.
 const folder = mkdtempSync(join(tmpdir(), "fedprice-test-"));
 process.env.FEDPRICE_LOCAL_DB = "1";
 process.env.FEDPRICE_LOCAL_DB_DIR = folder;
 delete process.env.DATABASE_URL;
+if (process.env.TEST_DATABASE_URL) process.env.DATABASE_URL = process.env.TEST_DATABASE_URL;
 
-type Server = typeof import("@/lib/server/accounts") & typeof import("@/lib/server/bids") & typeof import("@/lib/server/links") & typeof import("@/lib/server/rates") & typeof import("@/lib/server/team") & Pick<typeof import("@/lib/server/db"), "query">;
+type Server = typeof import("@/lib/server/accounts") & typeof import("@/lib/server/bids") & typeof import("@/lib/server/links") & typeof import("@/lib/server/rates") & typeof import("@/lib/server/team") & typeof import("@/lib/server/limit") & Pick<typeof import("@/lib/server/db"), "query">;
 let s: Server;
 const people: Record<string, Member> = {};
 const member = async (email: string): Promise<Member> => {
@@ -22,8 +24,8 @@ const member = async (email: string): Promise<Member> => {
 const password = "long enough password";
 
 beforeAll(async () => {
-  const [a, b, l, r, t, d] = await Promise.all([import("@/lib/server/accounts"), import("@/lib/server/bids"), import("@/lib/server/links"), import("@/lib/server/rates"), import("@/lib/server/team"), import("@/lib/server/db")]);
-  s = { ...a, ...b, ...l, ...r, ...t, query: d.query };
+  const [a, b, l, r, t, k, d] = await Promise.all([import("@/lib/server/accounts"), import("@/lib/server/bids"), import("@/lib/server/links"), import("@/lib/server/rates"), import("@/lib/server/team"), import("@/lib/server/limit"), import("@/lib/server/db")]);
+  s = { ...a, ...b, ...l, ...r, ...t, ...k, query: d.query };
   await s.signUp({ name: "Owner One", company: "First Co", email: "One@Example.com", password }, "10.0.0.1");
   await s.signUp({ name: "Owner Two", company: "Second Co", email: "two@example.com", password }, "10.0.0.2");
   people.owner = await member("one@example.com");
@@ -121,4 +123,15 @@ describe("people leaving", () => {
     await s.acceptLink((await s.createLink(people.owner, "join")).split("/").pop()!, { name: "Team Mate", email: "mate@example.com", password });
     expect(await member("mate@example.com")).toMatchObject({ workspaceId: people.owner.workspaceId, role: "member" });
   });
+});
+
+it("limits paid calls by company, and starts over the next day", async () => {
+  process.env.PAID_CALLS_PER_DAY = "2";
+  await s.paidCall("ai", people.owner.workspaceId);
+  await s.paidCall("ai", people.owner.workspaceId);
+  await expect(s.paidCall("ai", people.owner.workspaceId)).rejects.toMatchObject({ status: 429 });
+  await s.paidCall("ptw", people.owner.workspaceId);
+  await s.paidCall("ai", people.stranger.workspaceId);
+  await s.query('update app."rateLimit" set "lastRequest" = "lastRequest" - 90000000 where key = $1', [`ai:${people.owner.workspaceId}`]);
+  await s.paidCall("ai", people.owner.workspaceId);
 });

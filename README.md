@@ -1,0 +1,73 @@
+# FedPrice
+
+FedPrice prices federal bids for companies without a full-time pricer, and gives pricing departments a faster tool than a shared Excel file.
+
+You add the solicitation and your costs. FedPrice builds the price, explains every number, checks it the way a Government reviewer would, and writes the files you send. What it is and why is in [docs/PRODUCT.md](docs/PRODUCT.md).
+
+## Run it
+
+Node.js 22 or newer.
+
+```sh
+npm install
+npm run dev
+```
+
+Open http://localhost:3000. The sample bid is at `/demo` and the rate calculator is at `/tools/rates`. Accounts work too: in development they are saved in a small database in `.data`.
+
+```sh
+npm run check                        # types, tests, production build
+npx tsx scripts/check-exports.ts     # recalculates the Excel files in LibreOffice and compares them with the app
+```
+
+The server tests use an in-process Postgres. To run them on a real one, set `TEST_DATABASE_URL` to an empty database that already has `db/001_init.sql`.
+
+## Host it
+
+It runs on Vercel or anywhere Node.js runs. With no settings, the public pages, the sample bid and the rate calculator work. Everything else is switched on by the settings in [.env.example](.env.example).
+
+To turn on accounts:
+
+1. Create a Postgres database, and run the schema as the same database user the app will use: `psql "$DATABASE_URL" -f db/001_init.sql`.
+2. Set `DATABASE_URL`, `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL`.
+3. Open `/api/health`. It says whether accounts, the AI reader and the Price to Win add-on are on.
+
+On Supabase, use the **session pooler** address. The app sets the schema once per connection, and the transaction pooler doesn't keep it.
+
+## Where information goes
+
+| What | Where it goes |
+| --- | --- |
+| Solicitation files | Read in the browser. They are not uploaded. |
+| Sample bid and rate calculator | Stay in the browser. |
+| Saved bids and rates | Your database. Every query is limited to the signed-in person's company. |
+| City, state and travel date | GSA, when someone looks up travel rates. |
+| Solicitation text | The AI service, only when someone chooses "Read the work with AI". |
+| Solicitation files, hours, and the travel and materials total | The Price to Win add-on, only when someone asks it for a range. |
+
+## How the code is laid out
+
+| Path | What is there |
+| --- | --- |
+| `src/lib/engine` | The pricing math. One pure function, `calculate(bid)`. |
+| `src/lib/rates` | Indirect rates from a profit and loss report or from questions. |
+| `src/lib/checks` | The reviewer's checks. |
+| `src/lib/reader`, `src/lib/documents` | Opens files, and finds facts by pattern matching. The AI part is optional, and code checks each of its quotes against the files. |
+| `src/lib/reference`, `src/data` | Wages, thresholds and clauses. |
+| `src/lib/export` | Excel workbooks and the Word price narrative. |
+| `src/lib/addons` | The add-on contract and the Price to Win adapter. |
+| `src/lib/server`, `db` | Accounts, storage and limits. |
+| `src/components/workspace` | The bid workspace. |
+
+## Values to keep current
+
+- `src/lib/reference/thresholds.ts` holds every legal threshold and the date it was last checked. The health and welfare rate changes every summer.
+- `src/data/wages.json` is the BLS wage table, rebuilt once a year with `scripts/build-wages.ts`. The steps are at the top of that file.
+- `src/data/escalation.json` is wage growth from BLS series `CIU2020000000000A`.
+
+## Not built yet
+
+- Email. New accounts are not verified by email, and a forgotten password needs a link from the workspace owner.
+- Billing and plans.
+- Single sign-on and an audit export, which large companies will ask for.
+- The Government's own price template is not filled in automatically. "Copy rates for the Government's template" gives the numbers to paste.
