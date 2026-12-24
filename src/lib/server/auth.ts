@@ -2,6 +2,7 @@ import "server-only";
 import { betterAuth } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
 import { pool } from "./db";
+import { sameHost } from "./origin";
 
 const production = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 const deployment = process.env.VERCEL_URL;
@@ -13,7 +14,12 @@ export const secretReady = Boolean(process.env.BETTER_AUTH_SECRET) || process.en
 export const auth = betterAuth({
   baseURL,
   secret: process.env.BETTER_AUTH_SECRET ?? "local-development-only-secret-not-used-when-hosted",
-  trustedOrigins: [baseURL, ...(deployment ? [`https://${deployment}`] : [])],
+  // One deployment can have several addresses: its own, the branch's, and a custom domain. A page may sign in to the
+  // address it was loaded from. A page on any other site has a different Origin, which browsers don't let it change.
+  trustedOrigins: (request) => {
+    const origin = request?.headers.get("origin");
+    return [baseURL, ...(origin && request && sameHost(origin, request) ? [origin] : [])];
+  },
   database: pool,
   // Accounts are created in accounts.ts, together with their workspace.
   emailAndPassword: { enabled: true, disableSignUp: true, minPasswordLength: 10, maxPasswordLength: 128 },

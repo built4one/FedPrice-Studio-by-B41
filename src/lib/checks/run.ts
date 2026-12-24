@@ -53,6 +53,12 @@ export function runChecks(bid: Bid, r: Result, today: number = Date.now()): Chec
   const noAmount = bid.costs.filter((c) => bid.periods.every((p) => !(c.amounts[p.id] > 0)));
   if (noAmount.length) push("fix", "no-amount", "costs", `${names(noAmount.map((c) => c.title))} ${noAmount.length === 1 ? "has" : "have"} no amount`, "Enter what it will cost you or remove the line.", null, noAmount.map((c) => c.id));
 
+  // Slips of the keyboard. A yearly salary typed as hourly pay is the common one.
+  const salaries = bid.labor.filter((l) => l.pay >= 1000);
+  if (salaries.length) push("fix", "salary-as-hourly", "people", `Pay for ${names(salaries.map((l) => l.title))} looks like a yearly salary`, "The pay column is dollars an hour. Divide a salary by 2,080 hours to get hourly pay.", null, salaries.map((l) => l.id));
+  const odd = ([["fringe", rates.fringe, 0.9], ["overhead", Math.max(rates.overheadCompany, rates.overheadGovernment), 2], ["G&A", rates.ga, 0.6], ["profit", Math.max(terms.profitLabor, terms.profitSubs, terms.profitCosts), 0.2], ["pay growth", terms.escalation, 0.08]] as const).filter(([, v, limit]) => v > limit);
+  if (odd.length) push(odd.some(([, v, limit]) => v > limit * 3) ? "fix" : "review", "odd-rates", "rates", `Check your ${names(odd.map(([n]) => n))}`, `${odd.map(([n, v]) => `${n === "G&A" ? n : n[0].toUpperCase() + n.slice(1)} is ${pct(v)}`).join(", ")}. That is far above what buyers usually see. If it isn't a typing slip, be ready to explain it.`);
+
   // Are the numbers yours?
   if (rates.origin === "placeholder") push("fix", "placeholder-rates", "rates", "Your indirect rates are placeholders", "These are example percentages, not yours. If you win at them, you could lose money on every hour. Work out your own on the Rates page.");
   else push("pass", "placeholder-rates", "rates", `Priced with your own rates: ${rates.name}`, rates.origin === "approved" ? "Marked as approved by the Government." : "Your own estimate.");

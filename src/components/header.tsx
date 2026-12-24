@@ -17,9 +17,9 @@ export function Header({ member, accounts, signUp }: { member: Member | null; ac
   const link = "inline-flex min-h-10 items-center text-[15px] font-semibold text-ink no-underline hover:underline";
   return (
     <header className="border-b border-line bg-card">
-      <div className="mx-auto flex max-w-[1320px] flex-wrap items-center gap-x-6 px-4 py-1.5">
+      <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-x-6 px-4 py-1.5">
         <Link href={member ? "/bids" : "/"} className="mr-2 inline-flex min-h-10 items-center no-underline"><Mark /></Link>
-        <nav aria-label="Main" className="flex flex-1 flex-wrap items-center gap-x-6">
+        <nav aria-label="Main" className="order-last flex w-full items-center gap-x-5 sm:order-none sm:w-auto sm:flex-1 sm:gap-x-6">
           {member ? (
             <><Link className={link} href="/bids">Bids</Link><Link className={link} href="/rates">Rates</Link><Link className={link} href="/add-ons">Add-ons</Link><Link className={link} href="/team">Team</Link></>
           ) : (

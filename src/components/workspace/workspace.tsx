@@ -33,11 +33,12 @@ export interface WorkspaceProps {
   ptw: boolean;
   /** Demo only: keep a copy in this browser and offer an account. */
   onChange?: (b: Bid) => void;
-  onReset?: () => void;
+  onReset?: (blank: boolean) => void;
   signUp?: boolean;
+  sample?: boolean;
 }
 
-export function Workspace({ initial, saved, sets, ai, ptw, onChange, onReset, signUp }: WorkspaceProps) {
+export function Workspace({ initial, saved, sets, ai, ptw, onChange, onReset, signUp, sample }: WorkspaceProps) {
   const [status, setStatus] = useState<Status>(saved?.status ?? "draft");
   const locked = status !== "draft";
   const store = useBid(initial, locked);
@@ -121,6 +122,13 @@ export function Workspace({ initial, saved, sets, ai, ptw, onChange, onReset, si
         setStatus: null,
       };
 
+  const tabs = useRef<HTMLElement>(null);
+  useEffect(() => {
+    // On a phone the tabs scroll sideways, so bring the current one into view.
+    const [nav, tab] = [tabs.current, tabs.current?.querySelector<HTMLElement>("[aria-current]")];
+    if (nav && tab) nav.scrollLeft = tab.offsetLeft - (nav.clientWidth - tab.clientWidth) / 2;
+  }, [step]);
+
   const at = STEPS.findIndex((s) => s.id === step);
   const next = STEPS[at + 1];
   const saveText = !id ? "" : locked ? "" : state.kind === "saved" ? "Saved" : state.kind === "failed" ? "Not saved" : "Saving…";
@@ -130,8 +138,9 @@ export function Workspace({ initial, saved, sets, ai, ptw, onChange, onReset, si
         <div className="mx-auto max-w-[1320px] px-4">
           {!id && (
             <p className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-line py-2 text-[15px]">
-              <span className="min-w-60 flex-1">This is a sample bid for a made-up company. Change anything. It stays in this browser.</span>
-              {onReset && <button type="button" className="link-btn" onClick={onReset}>Start the sample over</button>}
+              <span className="min-w-60 flex-1">{sample ? "This is a sample bid for a made-up company. Change anything." : "You are trying FedPrice without an account."} Your work stays in this browser.</span>
+              {onReset && <button type="button" className="link-btn" onClick={() => onReset(false)}>Reset the sample</button>}
+              {onReset && <button type="button" className="link-btn" onClick={() => onReset(true)}>Start a blank bid</button>}
               {signUp && <Link href="/sign-up" className="font-semibold">Create an account</Link>}
             </p>
           )}
@@ -142,11 +151,11 @@ export function Workspace({ initial, saved, sets, ai, ptw, onChange, onReset, si
             {!locked && <button type="button" className="rounded-md p-2 text-soft hover:text-ink" disabled={!store.canUndo} onClick={store.undo} aria-label="Undo" title="Undo"><Undo /></button>}
             {!locked && <button type="button" className="rounded-md p-2 text-soft hover:text-ink" disabled={!store.canRedo} onClick={store.redo} aria-label="Redo" title="Redo"><Redo /></button>}
           </div>
-          <nav aria-label="Steps" className="-mx-4 flex overflow-x-auto px-4 [scrollbar-width:none]">
+          <nav ref={tabs} aria-label="Steps" className="relative -mx-4 flex overflow-x-auto px-1 [scrollbar-width:none]">
             {STEPS.map((s) => {
               const fixes = store.checks.filter((c) => c.level === "fix" && c.step === s.id).length;
               return (
-                <button key={s.id} type="button" aria-current={s.id === step ? "step" : undefined} onClick={() => go(s.id)} className={`flex min-h-11 items-center gap-1.5 border-b-[3px] px-3 text-[15px] whitespace-nowrap first:pl-0 ${s.id === step ? "border-accent font-semibold text-ink" : "border-transparent text-soft hover:text-ink"}`}>
+                <button key={s.id} type="button" aria-current={s.id === step ? "step" : undefined} onClick={() => go(s.id)} className={`flex min-h-11 items-center gap-1.5 border-b-[3px] px-3 text-[15px] whitespace-nowrap ${s.id === step ? "border-accent font-semibold text-ink" : "border-transparent text-soft hover:text-ink"}`}>
                   {s.name}
                   {fixes > 0 && <span className="num grid size-5 place-items-center rounded-full bg-bad text-xs font-bold text-white">{fixes}<span className="sr-only"> to fix</span></span>}
                 </button>

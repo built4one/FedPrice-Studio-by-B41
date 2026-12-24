@@ -1,6 +1,6 @@
 import "server-only";
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
+import { mkdir, readFile } from "node:fs/promises";
+import { join, resolve } from "node:path";
 import type { PGlite } from "@electric-sql/pglite";
 import { Pool, type PoolClient, type QueryResultRow } from "pg";
 
@@ -36,13 +36,16 @@ export const databaseMode: "postgres" | "local" | "off" = url ? "postgres" : pro
 
 /** The part of a pg Pool that this app and better-auth use, on top of PGlite. PGlite is one connection, so callers take turns. */
 class LocalPool {
-  private db: Promise<PGlite> | null = null;
-  private last: Promise<void> = Promise.resolve();
+  // Truly private: better-auth looks for property names such as "db" to guess what it was given.
+  #opened: Promise<PGlite> | null = null;
+  #last: Promise<void> = Promise.resolve();
 
-  private open(): Promise<PGlite> {
-    return (this.db ??= (async () => {
+  #open(): Promise<PGlite> {
+    return (this.#opened ??= (async () => {
       const { PGlite } = await import("@electric-sql/pglite");
-      const db = await PGlite.create(join(process.cwd(), process.env.FEDPRICE_LOCAL_DB_DIR ?? ".data/db"));
+      const folder = resolve(/* turbopackIgnore: true */ process.env.FEDPRICE_LOCAL_DB_DIR ?? ".data/db");
+      await mkdir(folder, { recursive: true });
+      const db = await PGlite.create(folder);
       await db.exec(await readFile(join(process.cwd(), "db/001_init.sql"), "utf8"));
       await db.exec("set search_path to app");
       return db;
@@ -50,10 +53,10 @@ class LocalPool {
   }
 
   async connect() {
-    const db = await this.open();
+    const db = await this.#open();
     let release = () => {};
-    const turn = this.last;
-    this.last = new Promise((done) => (release = done));
+    const turn = this.#last;
+    this.#last = new Promise((done) => (release = done));
     await turn;
     return {
       query: async (q: string | { text: string; values?: unknown[] }, values?: unknown[]) => {

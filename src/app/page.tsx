@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { HourCalculator } from "@/components/hour-calculator";
+import { levelStyle } from "@/components/level";
 import { Page } from "@/components/page";
-import { levelStyle } from "@/components/workspace/price-panel";
 import { Receipt } from "@/components/workspace/receipt";
 import { runChecks } from "@/lib/checks/run";
 import { calculate } from "@/lib/engine/calculate";
@@ -59,7 +59,7 @@ export default async function Home() {
             {bid.requirements.slice(0, 4).map((q) => <li key={q.id} className="px-4 py-3 text-[15px]">{q.text}<span className="block text-sm text-soft">{q.source ? `Page ${q.source.page} of the sample solicitation` : ""}</span></li>)}
           </ul>
         </Feature>
-        <Feature title="Every number shows its work" text="Open any person or purchase and see each step from pay to price, for each year. When someone asks where a rate came from, you have the answer." flip>
+        <Feature title="Every number shows its work" text="Open any person or purchase and see each step from pay to price, for each year. When someone asks where a rate came from, you have the answer.">
           <Receipt bid={bid} result={result} lineId="l1" />
         </Feature>
         <Feature title="It looks for what a reviewer would question" text="Pay below market for the job, hours nobody explained, a set-aside limit you're about to break, an extension you forgot to price. Each comes in plain English with the rule it's based on.">
@@ -69,7 +69,7 @@ export default async function Home() {
             ))}
           </ul>
         </Feature>
-        <Feature title="Need a lower number? See what it takes" text={`Type the price you want to reach. FedPrice shows what each change would have to be on its own, and what it would cost you. Here, the ${usd(result.total.price)} sample bid is trying to get to ${usd(target)}.`} flip>
+        <Feature title="Need a lower number? See what it takes" text={`Type the price you want to reach. FedPrice shows what each change would have to be on its own, and what it would cost you. Here, the ${usd(result.total.price)} sample bid is trying to get to ${usd(target)}.`}>
           <ul className="grid gap-3">
             {options.map((o) => <li key={o.id} className="panel p-4"><p className="font-semibold">{o.name}</p><p className="text-[15px]">{o.change}</p><p className="mt-1 text-sm text-soft">{o.consequence}</p></li>)}
           </ul>
@@ -96,11 +96,11 @@ export default async function Home() {
   );
 }
 
-function Feature({ title, text, flip, children }: { title: string; text: string; flip?: boolean; children: React.ReactNode }) {
+function Feature({ title, text, children }: { title: string; text: string; children: React.ReactNode }) {
   return (
-    <section className="grid items-start gap-x-14 gap-y-5 md:grid-cols-2">
-      <div className={flip ? "md:order-2" : ""}><h2 className="text-2xl">{title}</h2><p className="mt-3 text-[17px] text-soft">{text}</p></div>
-      <div className={flip ? "md:order-1" : ""}>{children}</div>
+    <section className="grid items-start gap-x-14 gap-y-5 md:grid-cols-[2fr_3fr]">
+      <div><h2 className="text-2xl">{title}</h2><p className="mt-3 text-[17px] text-soft">{text}</p></div>
+      <div>{children}</div>
     </section>
   );
 }

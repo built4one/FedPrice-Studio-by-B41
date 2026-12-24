@@ -24,6 +24,8 @@ export interface Scan {
   requirements: Array<Found<string>>;
   /** Labor categories with the hours the Government gave, by period in order. */
   hours: Array<Found<{ title: string; hours: number[]; amended: boolean }>>;
+  /** Positions the contractor is told to provide. people is null when it says part time. */
+  staff: Array<Found<{ title: string; people: number | null; fullTime: boolean; onSite: boolean }>>;
   /** Amounts every offeror has to use. */
   plugs: Array<Found<{ kind: "travel" | "material" | "other"; title: string; amount: number; baseOnly: boolean }>>;
   /** Sentences in amendments that change something. */
@@ -236,6 +238,30 @@ function amendHours(hours: Scan["hours"], changes: Scan["changes"]): Scan["hours
 /** PDFs break sentences at the page edge. A line that starts in lower case continues the one before it. */
 const unwrap = (text: string) => text.replace(/([^\n.;:|])\n(?=[a-z(][^|\n]*(?:\n|$))(?!\([a-z0-9]{1,3}\))/g, "$1 ");
 
+const COUNTS = ["a", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+const JOB = /(?:manager|engineer|analyst|administrator|technician|specialist|developer|architect|lead|leader|supervisor|coordinator|officer|assistant|clerk|trainer|instructor|writer|editor|designer|scientist|consultant|accountant|auditor|nurse|guard|driver|mechanic|electrician|plumber|custodian|janitor|cleaner|receptionist|secretary|dispatcher|operator|worker|programmer|tester|planner|scheduler|buyer|inspector|expert|representative|estimator)$/i;
+const STAFF = new RegExp(String.raw`\b(?:contractor|offeror|vendor|quoter|awardee|service provider) (?:shall|must|will) (?:provide|furnish|supply|assign|employ|designate|staff)(?: at least| a minimum of| no fewer than)? (an?|${COUNTS.slice(1).join("|")}|\d{1,3})(?: \(\d{1,3}\))? ([^.;:\n]{4,120})`, "gi");
+const QUALIFIER = /^(?:full[- ]?time|part[- ]?time|on[- ]?site|off[- ]?site|remote|dedicated|qualified|experienced|certified|competent|single|key|primary|permanent|,|and|\(1\))\s*,?\s*/i;
+
+/** Only plain statements such as "the contractor shall provide two full-time network engineers". Anything less clear is left to a person. */
+function readStaff(pages: SourcePage[]): Scan["staff"] {
+  const out: Scan["staff"] = [];
+  for (const p of pages) for (const m of p.text.matchAll(STAFF)) {
+    let rest = m[2];
+    let words = "";
+    for (let q = QUALIFIER.exec(rest); q; q = QUALIFIER.exec(rest)) {
+      words += q[0];
+      rest = rest.slice(q[0].length);
+    }
+    const title = rest.split(/,| (?:who|that|to|for|with|at|in|from|during|on|and|or|as|per|responsible|\()\b/i)[0].trim().replace(/s$/i, "");
+    if (!JOB.test(title) || title.split(" ").length > 6 || out.some((x) => x.value.title.toLowerCase() === title.toLowerCase())) continue;
+    const n = /^\d/.test(m[1]) ? Number(m[1]) : Math.max(1, COUNTS.indexOf(m[1].toLowerCase()));
+    const partTime = /part[- ]?time/i.test(words);
+    out.push({ value: { title: title[0].toUpperCase() + title.slice(1), people: partTime ? null : n, fullTime: /full[- ]?time/i.test(m[0]), onSite: /on[- ]?site/i.test(m[0]) }, source: around(p, m.index, m[0].length) });
+  }
+  return out.slice(0, 40);
+}
+
 export function scan(raw: SourcePage[]): Scan {
   const files = raw.map((p) => ({ ...p, text: unwrap(p.text) }));
   // Amendments override what came before them, so the latest one is read first.
@@ -263,6 +289,7 @@ export function scan(raw: SourcePage[]): Scan {
     clauses,
     requirements: readRequirements(pages),
     hours: amendHours(readHours(pages), changes),
+    staff: readStaff(pages),
     plugs: readPlugs(pages),
     changes,
     wageDetermination: pick(first(pages, [/wage determination[^\n]{0,40}?\b((?:19|20)\d{2}-\d{4})\b/i, /\bWD[ #:]*((?:19|20)\d{2}-\d{4})\b/]), (m) => m[1]),

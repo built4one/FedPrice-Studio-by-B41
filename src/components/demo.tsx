@@ -1,7 +1,8 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import { Bid, IndirectRates } from "@/lib/engine/types";
-import { sampleBid } from "@/lib/sample";
+import { emptyBid } from "@/lib/engine/new-bid";
+import { SAMPLE_NUMBER, sampleBid } from "@/lib/sample";
 import { Workspace } from "./workspace/workspace";
 
 export const DEMO_KEY = "fedprice-demo";
@@ -39,13 +40,14 @@ export function Demo({ ptw, signUp }: { ptw: boolean; signUp: boolean }) {
   }, []);
   // The first render is the untouched sample, which is not worth keeping.
   const onChange = useCallback((b: Bid) => { if (b !== start.bid) keep(b); }, [keep, start.bid]);
-  const reset = () => {
+  const reset = (blank: boolean) => {
     try {
       localStorage.removeItem(DEMO_KEY);
     } catch {
       // See above.
     }
-    setStart((s) => ({ bid: sampleBid(), n: s.n + 1 }));
+    window.history.replaceState(null, "", location.pathname);
+    setStart((s) => ({ bid: blank ? emptyBid("") : sampleBid(), n: s.n + 1 }));
   };
-  return <Workspace key={start.n} initial={start.bid} saved={null} sets={[]} ai={false} ptw={ptw} onChange={onChange} onReset={reset} signUp={signUp} />;
+  return <Workspace key={start.n} initial={start.bid} saved={null} sets={[]} ai={false} ptw={ptw} onChange={onChange} onReset={reset} signUp={signUp} sample={start.bid.basics.solicitation === SAMPLE_NUMBER} />;
 }

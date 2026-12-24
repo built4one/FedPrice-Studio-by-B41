@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { Page } from "@/components/page";
 import { TeamLinks } from "@/components/team-links";
-import { query } from "@/lib/server/db";
 import { requireMember } from "@/lib/server/session";
+import { listPeople } from "@/lib/server/team";
 
 export const metadata: Metadata = { title: "Team" };
 
 export default async function Team() {
   const member = await requireMember();
-  const people = await query<{ id: string; name: string; email: string; role: string }>('select u.id, u.name, u.email, m.role from app.member m join app."user" u on u.id = m.user_id where m.workspace_id = $1 order by m.created_at', [member.workspaceId]);
+  const people = await listPeople(member);
   return (
     <Page member={member}>
       <h1 className="text-2xl">Team</h1>

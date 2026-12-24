@@ -5,11 +5,13 @@ import { SAMPLE_PAGES } from "./sample-solicitation";
 
 export const SAMPLE_RATES: IndirectRates = { setId: null, name: "Sample company, 2027 budget", origin: "estimate", fringe: 0.314, overheadCompany: 0.185, overheadGovernment: 0.112, ga: 0.128, gaBase: "total_cost", handling: 0.02, coveredPayroll: 0.2 };
 
+export const SAMPLE_NUMBER = "SAMPLE-27-Q-0100";
+
 /** A complete example bid for a made-up company. Two things are left unfinished on purpose, so the checks have something to show. */
 export function sampleBid(): Bid {
   const s = scan(SAMPLE_PAGES);
   let b = emptyBid("IT Service Desk and Network Support", SAMPLE_RATES);
-  b.basics = { ...b.basics, solicitation: "SAMPLE-27-Q-0100", agency: "Example Federal Agency", dueDate: s.dueDate!.value, startDate: s.startDate!.value, setAside: "small", evaluation: "tradeoff", state: "VA", naics: "541513" };
+  b.basics = { ...b.basics, solicitation: SAMPLE_NUMBER, agency: "Example Federal Agency", dueDate: s.dueDate!.value, startDate: s.startDate!.value, setAside: "small", evaluation: "tradeoff", state: "VA", naics: "541513" };
   b.clins = [
     { id: "c1", number: "0001", title: "IT service desk and network support", type: "ffp" },
     { id: "c2", number: "0002", title: "Travel to field offices", type: "ffp" },

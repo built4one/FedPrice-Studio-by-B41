@@ -2,7 +2,7 @@
 import { Fragment, useState } from "react";
 import { newCost, spreadAmount, tripCost, yearlyHours } from "@/lib/engine/new-bid";
 import type { CostKind, CostLine, Trip } from "@/lib/engine/types";
-import { pct, usd } from "@/lib/format";
+import { count, pct, usd } from "@/lib/format";
 import { STATE_CODES } from "@/lib/reader/scan";
 import type { PerDiem } from "@/lib/server/per-diem";
 import { NumberField, Problem, Tick } from "../fields";
@@ -45,7 +45,7 @@ export function Costs({ store, locked, open, setOpen }: { store: BidStore; locke
                 const isOpen = open === c.id;
                 return (
                   <Fragment key={c.id}>
-                    <tr id={`line-${c.id}`}>
+                    <tr id={`line-${c.id}`} data-open={isOpen || undefined}>
                       <td className="td md:min-w-64 md:pl-2">
                         <input className="field field-small field-quiet font-semibold" aria-label="Item" disabled={locked} value={c.title} maxLength={200} onChange={(e) => patch(c.id, (x) => ({ ...x, title: e.target.value }), "title")} />
                         <p className="px-2 text-[13px] text-soft">{KINDS[c.kind].name}{c.fixedByGovernment && ", amount set by the Government"}{bid.clins.length > 1 && `, CLIN ${bid.clins.find((x) => x.id === c.clinId)?.number ?? "?"}`}</p>
@@ -158,7 +158,7 @@ function TripForm({ store, line, locked, patch }: { store: BidStore; line: CostL
       {error && <Problem>{error}</Problem>}
       <div className="grid grid-cols-3 gap-3">{number("trips", "Trips a year")}{number("people", "People")}{number("nights", "Nights")}</div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{money("airfare", "Airfare each")}{money("ground", "Ground each")}{money("lodging", "Lodging a night")}{money("meals", "Meals a day")}</div>
-      <p className="text-sm">{t.trips || 0} trips × {t.people || 0} people = <strong className="num">{usd(tripCost(t))}</strong> a year. <span className="text-soft">Meals are paid at 75% on the first and last day.{note ? ` ${note}` : t.fiscalYear ? ` Lodging and meals are GSA rates for fiscal year ${t.fiscalYear}.` : ""}</span></p>
+      <p className="text-sm">{count(t.trips || 0, "trip")} × {count(t.people || 0, "person", "people")} = <strong className="num">{usd(tripCost(t))}</strong> a year. <span className="text-soft">Meals are paid at 75% on the first and last day.{note ? ` ${note}` : t.fiscalYear ? ` Lodging and meals are GSA rates for fiscal year ${t.fiscalYear}.` : ""}</span></p>
       {!locked && <button type="button" className="link-btn justify-self-start text-sm" onClick={() => patch((x) => ({ ...x, trip: null }))}>Type the yearly cost instead</button>}
     </div>
   );

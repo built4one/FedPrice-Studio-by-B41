@@ -80,10 +80,13 @@ export async function saveBid(m: Member, id: string, rev: number, doc: Bid): Pro
   throw new UserError("Someone else saved this bid while you had it open. Reload to see their version.", 409);
 }
 
+/** Hides the bid but keeps the row. Once a price is approved, only an owner can delete it. */
 export async function deleteBid(m: Member, id: string): Promise<void> {
   checkId(id);
-  const rows = await query("update app.bid set deleted_at = now() where id = $1 and workspace_id = $2 and deleted_at is null returning id", [id, m.workspaceId]);
-  if (!rows.length) throw gone();
+  const rows = await query("update app.bid set deleted_at = now(), updated_by = $3 where id = $1 and workspace_id = $2 and (status = 'draft' or $4) and deleted_at is null returning id", [id, m.workspaceId, m.userId, m.role === "owner"]);
+  if (rows.length) return;
+  await readBid(m, id);
+  throw new UserError("Only a workspace owner can delete a bid after its price is approved.", 403);
 }
 
 async function addVersion(c: PoolClient, m: Member, id: string, label: string): Promise<number> {

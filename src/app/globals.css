@@ -62,15 +62,20 @@
   .td { padding: 6px 8px; vertical-align: top; }
 }
 
+/* An open row and its details read as one block. */
+tr[data-open] { border-bottom: 0 !important; }
+
 /* On a phone each row of a wide table becomes a small card with its own labels. */
 @media (max-width: 47.99rem) {
   .rows thead { display: none; }
   .rows, .rows tbody { display: block; }
   .rows tr { display: block; padding: 12px 16px; border-top: 1px solid var(--color-line); }
   .rows td { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 3px 0; }
-  .rows td > .field { max-width: 170px; }
+  .rows td > .field, .rows td[data-label] > div { width: 170px; }
   .rows td:first-child, .rows td.whole { display: block; }
-  .rows td:first-child > .field { max-width: none; }
+  .rows td:first-child > .field { width: 100%; }
+  .rows tbody tr:first-child { border-top: 0; }
+  .rows tfoot { display: block; }
   .rows td[data-label]::before { content: attr(data-label); color: var(--color-soft); font-size: 14px; }
 }
 

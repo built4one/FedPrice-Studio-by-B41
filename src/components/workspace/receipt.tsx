@@ -16,7 +16,7 @@ export function Receipt({ bid, result, lineId }: { bid: Bid; result: Result; lin
   const r = receipt(bid, result, lineId, period);
   if (!r) return null;
   return (
-    <section aria-label={`How the price for ${r.title} is built`} className="rounded-lg border border-line bg-paper p-4">
+    <section aria-label={`How the price for ${r.title} is built`} className="self-start rounded-lg border border-line bg-paper p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h4 className="text-[15px] font-semibold">How this price is built</h4>
         {bid.periods.length > 1 && (

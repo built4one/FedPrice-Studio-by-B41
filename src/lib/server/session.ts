@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import type { z } from "zod";
 import { databaseMode, query } from "./db";
 import { auth, secretReady } from "./auth";
+import { sameHost } from "./origin";
 
 export interface Member {
   userId: string;
@@ -30,14 +31,6 @@ export async function requireMember(): Promise<Member> {
   const m = await currentMember();
   if (!m) redirect("/sign-in");
   return m;
-}
-
-export function sameHost(origin: string, request: Request): boolean {
-  try {
-    return new URL(origin).host === (request.headers.get("host") ?? new URL(request.url).host);
-  } catch {
-    return false;
-  }
 }
 
 type Handler<P> = (request: Request, member: Member, params: P) => Promise<Response>;

@@ -44,7 +44,7 @@ export function propose(bid: Bid, scan: Scan, ai: CheckedReading | null = null):
   const basic = <K extends keyof Bid["basics"]>(key: K, label: string, found: Found<Bid["basics"][K]> | null, show: (v: Bid["basics"][K]) => string, blank: boolean) => {
     if (!found) return;
     const same = b[key] === found.value;
-    items.push({ id: `basic-${key}`, group: "Basics", label, value: show(found.value), current: blank || same ? null : show(b[key]), note: same ? "Already in your bid" : "", source: found.source, suggested: false, accept: !same, apply: (x) => ({ ...x, basics: { ...x.basics, [key]: found.value } }) });
+    items.push({ id: `basic-${key}`, group: "Basics", label, value: show(found.value), current: blank || same ? null : show(b[key]), note: same ? "Already in your bid" : "", source: found.source, suggested: false, accept: !same && (key !== "title" || blank), apply: (x) => ({ ...x, basics: { ...x.basics, [key]: found.value } }) });
   };
   basic("title", "Title", scan.title, String, !b.title || b.title === "New bid");
   basic("solicitation", "Solicitation number", scan.solicitation, String, !b.solicitation);
@@ -131,6 +131,18 @@ export function propose(bid: Bid, scan: Scan, ai: CheckedReading | null = null):
         if (x.labor.some((l) => key(l.title) === key(r.value.title))) return { ...x, labor: x.labor.map((l) => (key(l.title) === key(r.value.title) ? { ...l, hours } : l)) };
         return { ...x, labor: [...x.labor, newLabor(x, r.value.title, { hours, basis: `Hours are set by the solicitation (${r.source.doc}, page ${r.source.page}).` })] };
       },
+    });
+  });
+
+  scan.staff.forEach((r, i) => {
+    const { title, people, fullTime, onSite } = r.value;
+    if ([...scan.hours.map((h) => h.value.title), ...(ai?.roles ?? []).map((x) => x.title)].some((t) => key(t) === key(title))) return;
+    const exists = bid.labor.some((l) => key(l.title) === key(title));
+    const hours = (people ?? 0) * bid.terms.hoursPerYear;
+    items.push({
+      id: `staff-${i}`, group: "People", label: title, value: people ? `${people} ${people === 1 ? "person" : "people"}, ${hours.toLocaleString("en-US")} hours a year` : "Part time, hours not stated", current: null,
+      note: exists ? "Already in your bid" : `The solicitation asks for this position.${people && !fullTime ? " Full time is assumed, so check the hours." : ""} Pay starts at a market estimate.`, source: r.source, suggested: false, accept: !exists,
+      apply: (x) => ({ ...x, labor: [...x.labor, newLabor(x, title, { site: onSite ? "government" : "company", hours: spreadHours(x, hours), basis: `The solicitation asks for ${people ? `${people} ${people === 1 ? "person" : "people"} in this position` : "this position part time"} (${r.source.doc}, page ${r.source.page}).` })] }),
     });
   });
 

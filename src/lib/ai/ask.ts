@@ -18,6 +18,9 @@ const readModel = (): LanguageModel => (process.env.AI_GATEWAY_API_KEY ? createG
 function explain(e: unknown): AiUnavailableError {
   const status = Number((e as { statusCode?: number })?.statusCode ?? 0);
   const message = e instanceof Error ? e.message : String(e);
+  // The person sees a plain sentence. Whoever runs the site needs the real reason.
+  console.error("AI request failed", status || "", message.slice(0, 500));
+  if (status === 401 || /api key|unauthenticated|authentication/i.test(message)) return new AiUnavailableError("The AI service did not accept this site's key. Everything else still works.");
   if (status === 402 || status === 403 || /credit|insufficient|free tier/i.test(message)) return new AiUnavailableError("The AI service has no credits left. Everything else still works.");
   if (status === 413 || /too long|context (window|length)|maximum context/i.test(message)) return new AiUnavailableError("These files are too long to read in one pass. Use only the scope, pricing and evaluation sections.");
   if (/abort|timeout/i.test(message)) return new AiUnavailableError("The AI service took too long. Try again, or use fewer files.");

@@ -39,36 +39,37 @@ function Schedule({ store, locked }: { store: BidStore; locked: boolean }) {
   return (
     <>
       <div className="panel mt-5 overflow-x-auto">
-        <table className="w-full text-[15px]">
+        <table className="rows w-full text-[15px]">
           <thead className="border-b border-line">
             <tr>
               <th scope="col" className="th">Line item</th>
-              <th scope="col" className="th !text-left">How it is paid</th>
-              {bid.periods.map((p) => <th key={p.id} scope="col" className="th whitespace-nowrap">{p.name}<span className="block font-normal">{count(p.months, "month")}</span></th>)}
+              {bid.periods.map((p) => <th key={p.id} scope="col" className="th min-w-24 text-balance">{p.name}<span className="block font-normal whitespace-nowrap">{count(p.months, "month")}</span></th>)}
               <th scope="col" className="th pr-4">Total</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-line">
+          <tbody className="md:divide-y md:divide-line">
             {bid.clins.map((c) => (
               <tr key={c.id}>
-                <td className="td min-w-72 pl-2">
+                <td className="td md:min-w-60 md:pl-2">
                   <div className="flex">
-                    <input className="field field-small field-quiet !w-20 font-semibold" aria-label="Line item number" disabled={locked} maxLength={20} value={c.number} onChange={(e) => clin(c.id, { number: e.target.value }, "number")} />
-                    <input className="field field-small field-quiet" aria-label="Line item title" disabled={locked} maxLength={200} value={c.title} onChange={(e) => clin(c.id, { title: e.target.value }, "title")} />
+                    <input className="field field-small field-quiet !w-16 font-semibold" aria-label="Line item number" disabled={locked} maxLength={20} value={c.number} onChange={(e) => clin(c.id, { number: e.target.value }, "number")} />
+                    <textarea className="field field-small field-quiet [field-sizing:content] !min-h-0 resize-none !py-1.5 !leading-snug" rows={1} aria-label="Line item title" disabled={locked} maxLength={200} value={c.title} onChange={(e) => clin(c.id, { title: e.target.value.replace(/\n/g, " ") }, "title")} />
                   </div>
-                  {!locked && bid.clins.length > 1 && used(c.id) === 0 && <button type="button" className="link-btn px-2 text-sm !text-bad" onClick={() => change((b) => ({ ...b, clins: b.clins.filter((x) => x.id !== c.id) }))}>Remove</button>}
+                  <div className="flex items-center pl-14">
+                    <select className="field field-small field-quiet !min-h-8 !w-auto text-soft" aria-label={`How line item ${c.number} is paid`} disabled={locked} value={c.type} onChange={(e) => clin(c.id, { type: e.target.value as Bid["clins"][number]["type"] })}>{Object.entries(TYPES).map(([v, n]) => <option key={v} value={v}>{n}</option>)}</select>
+                    {!locked && bid.clins.length > 1 && used(c.id) === 0 && <button type="button" className="link-btn px-2 text-sm !text-bad" onClick={() => change((b) => ({ ...b, clins: b.clins.filter((x) => x.id !== c.id) }))}>Remove</button>}
+                  </div>
                 </td>
-                <td className="td"><select className="field field-small field-quiet !w-44" aria-label={`How line item ${c.number} is paid`} disabled={locked} value={c.type} onChange={(e) => clin(c.id, { type: e.target.value as Bid["clins"][number]["type"] })}>{Object.entries(TYPES).map(([v, n]) => <option key={v} value={v}>{n}</option>)}</select></td>
-                {bid.periods.map((p) => <td key={p.id} className="td num pt-3 text-right whitespace-nowrap">{usd(r.clins[c.id].periods[p.id].price)}</td>)}
-                <td className="td num pt-3 pr-4 text-right font-semibold whitespace-nowrap">{usd(r.clins[c.id].total.price)}</td>
+                {bid.periods.map((p) => <td key={p.id} data-label={p.name} className="td num text-right whitespace-nowrap md:pt-3">{usd(r.clins[c.id].periods[p.id].price)}</td>)}
+                <td data-label="Total" className="td num text-right font-semibold whitespace-nowrap md:pt-3 md:pr-4">{usd(r.clins[c.id].total.price)}</td>
               </tr>
             ))}
           </tbody>
           <tfoot className="border-t border-ink/60 font-semibold">
             <tr>
-              <td className="td py-3 pl-4" colSpan={2}>Total</td>
-              {bid.periods.map((p) => <td key={p.id} className="td num py-3 text-right whitespace-nowrap">{usd(r.periods[p.id].price)}</td>)}
-              <td className="td num py-3 pr-4 text-right whitespace-nowrap">{usd(r.total.price)}</td>
+              <td className="td md:py-3 md:pl-4">All line items</td>
+              {bid.periods.map((p) => <td key={p.id} data-label={p.name} className="td num text-right whitespace-nowrap md:py-3">{usd(r.periods[p.id].price)}</td>)}
+              <td data-label="Total" className="td num text-right whitespace-nowrap md:py-3 md:pr-4">{usd(r.total.price)}</td>
             </tr>
           </tfoot>
         </table>
@@ -127,7 +128,7 @@ function TargetPanel({ store, locked, ptw, signedIn, reading }: { store: BidStor
       <h3 className="text-lg">Get to a target</h3>
       <p className="mt-1 max-w-2xl text-[15px] text-soft">Have a number you need to hit? Enter it to see what each change would take on its own, and what it would cost you.</p>
       <div className="mt-3 flex flex-wrap items-end gap-3">
-        <label className="label w-52">Target price<NumberField kind="usd" digits={0} label="Target price" disabled={locked} value={goal} onChange={(v) => put(v > 0 ? { ...(t ?? { low: null, high: null, origin: "typed", note: "", asOf: null, url: null }), amount: v } : t && t.origin === "ptw" ? { ...t, amount: null } : null, "target")} /></label>
+        <label className="label w-52">Target price<NumberField kind="usd" digits={0} blank="$" label="Target price" disabled={locked} value={goal} onChange={(v) => put(v > 0 ? { ...(t ?? { low: null, high: null, origin: "typed", note: "", asOf: null, url: null }), amount: v } : t && t.origin === "ptw" ? { ...t, amount: null } : null, "target")} /></label>
         {goal > 0 && <p className="num pb-2 text-[15px]">{Math.abs(gap) < 1 ? "You are there." : <>You are <strong>{usd(Math.abs(gap))}</strong> ({pct(Math.abs(gap) / goal)}) {gap < 0 ? "over" : "under"}.</>}</p>}
       </div>
       {options.length > 0 && (
@@ -173,7 +174,7 @@ function PriceToWin({ store, locked, signedIn, reading }: { store: BidStore; loc
     try {
       const r = await api<TargetRange>("/api/ptw", "POST", form);
       if (r.target === null) setEmpty(r);
-      else change((x) => ({ ...x, target: { amount: r.target, low: r.low, high: r.high, origin: "ptw", note: [r.source, r.confidence, r.summary].filter(Boolean).join(". ").slice(0, 1000), asOf: r.asOf, url: r.url } }));
+      else change((x) => ({ ...x, target: { amount: r.target, low: r.low, high: r.high, origin: "ptw", note: `From ${r.source}${r.confidence ? ` (${r.confidence} evidence)` : ""}. ${r.summary}`.slice(0, 1000), asOf: r.asOf, url: r.url } }));
     } catch (e) {
       setError((e as Error).message);
     } finally {

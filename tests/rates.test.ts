@@ -101,6 +101,7 @@ describe("market pay", () => {
     const [ca, ms] = ["CA", "MS"].map((s) => payRange("15-1252", s)!);
     expect(ca.middle).toBeGreaterThan(ms.middle);
     expect(["Junior Analyst", "Analyst", "Senior Analyst"].map(guessLevel)).toEqual(["entry", "typical", "senior"]);
+    expect(["Service Desk Manager", "Project Manager", "Program Manager"].map(guessLevel)).toEqual(["senior", "typical", "typical"]);
   });
 });
 

@@ -2,14 +2,15 @@
 import type { Amounts } from "@/lib/engine/types";
 import type { Check, StepId } from "@/lib/checks/run";
 import { count, pct, signedUsd, usd } from "@/lib/format";
-import { Alert, Check as Good, Stop } from "../icons";
+import { Check as Good } from "../icons";
+import { levelStyle } from "../level";
 import type { BidStore } from "./store";
 
 export const STACK: Array<{ name: string; color: string; of: (a: Amounts) => number }> = [
   { name: "Pay", color: "var(--color-stack-pay)", of: (a) => a.pay },
   { name: "Fringe", color: "var(--color-stack-fringe)", of: (a) => a.fringe },
   { name: "Overhead", color: "var(--color-stack-overhead)", of: (a) => a.overhead },
-  { name: "Subs, travel, materials", color: "var(--color-stack-costs)", of: (a) => a.subs + a.travel + a.materials + a.other + a.handling },
+  { name: "Subs and other", color: "var(--color-stack-costs)", of: (a) => a.subs + a.travel + a.materials + a.other + a.handling },
   { name: "G&A", color: "var(--color-stack-ga)", of: (a) => a.ga },
   { name: "Profit", color: "var(--color-stack-profit)", of: (a) => a.profit },
 ];
@@ -38,12 +39,6 @@ export function Stack({ amounts, digits = 0 }: { amounts: Amounts; digits?: numb
     </div>
   );
 }
-
-export const levelStyle: Record<Check["level"], { icon: React.ReactNode; color: string; name: string }> = {
-  fix: { icon: <Stop />, color: "text-bad", name: "Fix" },
-  review: { icon: <Alert />, color: "text-warn", name: "Look at" },
-  pass: { icon: <Good />, color: "text-accent", name: "Good" },
-};
 
 export function PricePanel({ store, go }: { store: BidStore; go: (step: StepId, lines?: string[]) => void }) {
   const { bid, result: r, checks, before } = store;

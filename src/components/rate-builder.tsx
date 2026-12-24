@@ -225,7 +225,7 @@ function Accounts({ accounts, set, restart }: { accounts: Account[]; set: (fn: (
           if (!list.length) return null;
           return (
             <section key={b} className={`panel overflow-hidden ${b === "unsorted" ? "!border-[#e3c48f]" : ""}`} aria-label={BUCKETS[b].name}>
-              <div className={`flex flex-wrap items-baseline justify-between gap-x-4 border-b border-line px-4 py-2.5 ${b === "unsorted" ? "bg-warn-wash" : ""}`}>
+              <div className={`grid grid-cols-[1fr_auto] items-baseline gap-x-4 border-b border-line px-4 py-2.5 ${b === "unsorted" ? "bg-warn-wash" : ""}`}>
                 <h3 className="font-semibold">{BUCKETS[b].name} <span className="text-sm font-normal text-soft">{BUCKETS[b].help}</span></h3>
                 <p className="num font-semibold">{usd(list.reduce((t, a) => t + a.amount, 0))}</p>
               </div>

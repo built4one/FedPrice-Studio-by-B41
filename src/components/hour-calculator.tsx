@@ -27,7 +27,7 @@ export function HourCalculator({ example }: { example: IndirectRates }) {
       <h2 id="calc-h" className="text-lg">What do you need to bill for one person?</h2>
       <div className="mt-3 grid grid-cols-2 items-end gap-4">
         <label className="label">Their salary<NumberField kind="usd" digits={0} max={5_000_000} label="Yearly salary" className="text-lg font-semibold" value={salary} onChange={setSalary} /></label>
-        <p><span className="block text-sm text-soft">Bill at least</span><strong className="num text-[1.9rem] leading-none tracking-tight" aria-live="polite">{usd(cell.rate ?? 0, 2)}</strong> <span className="text-soft">an hour</span></p>
+        <p><span className="block text-sm font-semibold">Hourly billing rate</span><strong className="num block text-[2rem] leading-[42px] tracking-tight" aria-live="polite">{usd(cell.rate ?? 0, 2)}</strong></p>
       </div>
       <div className="mt-4"><Stack amounts={cell} digits={2} /></div>
       <fieldset className="mt-4 border-t border-line pt-3">

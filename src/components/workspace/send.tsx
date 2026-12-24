@@ -8,7 +8,7 @@ import { count, ruleUrl, shortDate, signedUsd, usd } from "@/lib/format";
 import type { ActivityRow, VersionRow } from "@/lib/server/bids";
 import { NEXT, STATUS_NAMES, type Status } from "@/lib/status";
 import { Problem } from "../fields";
-import { levelStyle } from "./price-panel";
+import { levelStyle } from "../level";
 import type { BidStore } from "./store";
 
 export interface History {
@@ -63,12 +63,14 @@ function CheckRow({ check: c, go }: { check: Check; go: (s: StepId, lines?: stri
   return (
     <li className="flex gap-3 px-4 py-3">
       <span className={`mt-0.5 ${s.color}`}>{s.icon}</span>
+      <div className="flex min-w-0 flex-1 flex-col gap-x-3 gap-y-2 sm:flex-row">
       <div className="min-w-0 flex-1">
         <p className="font-semibold"><span className="sr-only">{s.name}: </span>{c.title}</p>
         <p className="text-[15px]">{c.detail}</p>
         {c.rule && <p className="text-sm text-soft">{url ? <a href={url} target="_blank" rel="noreferrer">{c.rule}</a> : c.rule}</p>}
       </div>
       {c.level !== "pass" && c.step !== "send" && <button type="button" className="btn btn-plain btn-small self-start" onClick={() => go(c.step, c.lines)}>Go there</button>}
+      </div>
     </li>
   );
 }
@@ -103,7 +105,7 @@ function Checklist({ store, locked }: { store: BidStore; locked: boolean }) {
         <ul className="panel mt-2 divide-y divide-line empty:hidden">
           {bid.assumptions.map((a, i) => (
             <li key={i} className="flex gap-2 px-2 py-1">
-              <textarea className="field field-quiet [field-sizing:content] !min-h-0 text-[15px]" rows={1} aria-label={`Assumption ${i + 1}`} disabled={locked} maxLength={600} value={a} onChange={(e) => change((b) => ({ ...b, assumptions: b.assumptions.map((x, k) => (k === i ? e.target.value : x)) }), `assume.${i}`)} />
+              <textarea className="field field-quiet [field-sizing:content] !min-h-0 resize-none text-[15px]" rows={1} aria-label={`Assumption ${i + 1}`} disabled={locked} maxLength={600} value={a} onChange={(e) => change((b) => ({ ...b, assumptions: b.assumptions.map((x, k) => (k === i ? e.target.value : x)) }), `assume.${i}`)} />
               {!locked && <button type="button" className="link-btn text-sm" onClick={() => change((b) => ({ ...b, assumptions: b.assumptions.filter((_, k) => k !== i) }))}>Remove</button>}
             </li>
           ))}
@@ -148,7 +150,7 @@ function Downloads({ store }: { store: BidStore }) {
     }
   };
   const files = [
-    { id: "prices", name: "Prices only, Excel", text: `Price schedule, hours and billing rates. Your pay and indirect rates are not in this file${sub ? ". This is the one to send to a prime" : ", so it is safe to share"}.`, best: sub },
+    { id: "prices", name: "Prices only, Excel", text: `Price schedule, hours and billing rates. Your pay and indirect rates are not in this file${sub ? ". This is the one to send to a prime" : ", so it doesn't show what the work costs you"}.`, best: sub },
     { id: "full", name: "Full cost build-up, Excel", text: "Every step from pay to price with working formulas. For the contracting officer or your own files. Never send it to a prime or a competitor.", best: !sub },
     { id: "narrative", name: "Price narrative, Word", text: "The written part: summary, how you got the hours, assumptions, and where each instruction is met. No indirect rates.", best: false },
     { id: "narrative-costs", name: "Price narrative with your rates, Word", text: "The same, plus your indirect rates and profit. Only when the solicitation asks for them.", best: false },

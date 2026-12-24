@@ -91,6 +91,16 @@ describe("reading a solicitation without AI", () => {
     expect([...s.clins, ...s.clauses, ...s.requirements, ...s.hours, ...s.plugs, ...s.changes]).toHaveLength(0);
   });
 
+  it("reads positions the contractor must provide, and ignores things that are not people or not the contractor's job", () => {
+    const read = (text: string) => scan([page("SOW.docx", "2", text)]).staff.map((x) => x.value);
+    expect(read("The contractor shall provide two (2) full-time network engineers to support operations. The Contractor shall provide an on-site, part-time quality control inspector.")).toEqual([
+      { title: "Network engineer", people: 2, fullTime: true, onSite: false },
+      { title: "Quality control inspector", people: null, fullTime: false, onSite: true },
+    ]);
+    expect(read("The contractor shall provide a project management plan. The contractor shall provide 3 copies of the report to the project manager. The Government will provide a contracting officer's representative. The contractor shall provide a monthly status report.")).toEqual([]);
+    expect(scan(SAMPLE_PAGES).staff.map((x) => x.value)).toEqual([{ title: "Project manager", people: 1, fullTime: true, onSite: true }]);
+  });
+
   it("reads the usual date styles and refuses impossible ones", () => {
     expect(["March 12, 2027", "12 Mar 2027", "03/12/2027", "2027-03-12", "Sept. 5, 2027"].map(toDate)).toEqual(["2027-03-12", "2027-03-12", "2027-03-12", "2027-03-12", "2027-09-05"]);
     expect(toDate("February 31, 2027")).toBeNull();
@@ -171,4 +181,10 @@ describe("opening files", () => {
     expect(await readRows({ name: "Labor.xlsx", bytes: xlsx })).toEqual([["Labor Category", "Base Period Hours"], ["Analyst", "1880"]]);
     expect(await readRows({ name: "b.csv", bytes: strToU8('Rent,"$1,200.00"\nPay,5') })).toEqual([["Rent", "$1,200.00"], ["Pay", "5"]]);
   });
+});
+
+it("keeps a title the person typed unless they choose the solicitation's", () => {
+  const title = (typed: string) => propose(emptyBid(typed), scan(SAMPLE_PAGES)).find((i) => i.id === "basic-title")!;
+  expect(title("Our rebid").accept).toBe(false);
+  expect(title("New bid").accept).toBe(true);
 });

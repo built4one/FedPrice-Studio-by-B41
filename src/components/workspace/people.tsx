@@ -20,7 +20,7 @@ export function People({ store, locked, open, setOpen }: { store: BidStore; lock
   const [title, setTitle] = useState("");
   const [paste, setPaste] = useState(false);
   const flagged = useMemo(() => new Set(store.checks.filter((c) => c.level !== "pass" && c.id !== "basis" && c.id !== "guessed-pay").flatMap((c) => c.lines)), [store.checks]);
-  const many = bid.clins.length > 1;
+  const many = new Set(bid.labor.map((l) => l.clinId)).size > 1;
   const add = () => {
     const names = title.split(",").map((t) => t.trim()).filter(Boolean);
     if (!names.length) return;
@@ -56,7 +56,7 @@ export function People({ store, locked, open, setOpen }: { store: BidStore; lock
                 const setHours = (h: number) => patchLabor(store, l.id, (x) => ({ ...x, hours: spreadHours(bid, h) }), "hours");
                 return (
                   <Fragment key={l.id}>
-                    <tr id={`line-${l.id}`} className={flagged.has(l.id) ? "bg-warn-wash/50" : ""}>
+                    <tr id={`line-${l.id}`} data-open={isOpen || undefined} className={flagged.has(l.id) ? "bg-warn-wash/50" : ""}>
                       <td className="td md:min-w-56 md:pl-2">
                         <input className="field field-small field-quiet font-semibold" aria-label="Role" value={l.title} disabled={locked} maxLength={160} onChange={(e) => patchLabor(store, l.id, (x) => renameLabor(bid, x, e.target.value), "title")} />
                         <p className="px-2 text-[13px] text-soft">

@@ -24,7 +24,7 @@ export function RatesStep({ store, locked, sets, demo }: { store: BidStore; lock
   return (
     <section aria-labelledby="rates-h">
       <h2 id="rates-h" className="text-2xl">Your rates and profit</h2>
-      <p className="mt-1 max-w-2xl text-soft">Pay is only part of what an hour of work costs you. These percentages cover the rest, and they are the same on every bid.</p>
+      <p className="mt-1 max-w-2xl text-soft">Pay is only part of what an hour of work costs you. Fringe, overhead and G&amp;A cover the rest, and they stay the same on every bid. Profit is up to you.</p>
 
       {r.origin === "placeholder" && (
         <div className="mt-5 rounded-xl border border-[#e3c48f] bg-warn-wash p-4">
@@ -33,6 +33,7 @@ export function RatesStep({ store, locked, sets, demo }: { store: BidStore; lock
           <Link className="btn mt-3" href={demo ? "/tools/rates" : "/rates/new"} target={demo ? undefined : "_blank"}>Work out my rates</Link>
         </div>
       )}
+      {r.origin !== "placeholder" && !sets.length && <p className="mt-3 text-[15px]">Using <strong>{r.name}</strong>. <Link href={demo ? "/tools/rates" : "/rates/new"} target={demo ? undefined : "_blank"}>Work out your own</Link></p>}
       {sets.length > 0 && (
         <div className="mt-5 flex flex-wrap items-end gap-3">
           <label className="label min-w-64">Rates to use

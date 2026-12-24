@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { Close } from "./icons";
 
 type Kind = "usd" | "percent" | "number";
@@ -17,9 +18,12 @@ const read = (raw: string, kind: Kind): number | null => {
 };
 
 /** Shows a formatted number, lets you type a plain one, and passes on every valid keystroke so the price moves as you type. */
-export function NumberField({ value, onChange, kind = "number", digits = kind === "usd" ? 2 : kind === "percent" ? 2 : 0, max, label, className = "", disabled, describedBy }: { value: number; onChange: (v: number) => void; kind?: Kind; digits?: number; max?: number; label: string; className?: string; disabled?: boolean; describedBy?: string }) {
+export function NumberField({ value, onChange, kind = "number", digits = kind === "usd" ? 2 : kind === "percent" ? 2 : 0, max, label, className = "", disabled, describedBy, blank }: { value: number; onChange: (v: number) => void; kind?: Kind; digits?: number; max?: number; label: string; className?: string; disabled?: boolean; describedBy?: string; /** Text to show in place of a zero that means "not set". */ blank?: string }) {
   const [draft, setDraft] = useState<string | null>(null);
-  const bad = draft !== null && (read(draft, kind) === null || (max !== undefined && read(draft, kind)! > max));
+  const start = useRef(value);
+  // For a percent the limit is written the way people read it: 500 means 500%.
+  const fits = (v: number) => max === undefined || (kind === "percent" ? v * 100 : v) <= max;
+  const bad = draft !== null && (read(draft, kind) === null || !fits(read(draft, kind)!));
   return (
     <input
       className={`field field-num ${bad ? "!border-bad !bg-bad-wash" : ""} ${className}`}
@@ -28,19 +32,31 @@ export function NumberField({ value, onChange, kind = "number", digits = kind ==
       aria-invalid={bad || undefined}
       aria-describedby={describedBy}
       disabled={disabled}
-      value={draft ?? show(value, kind, digits)}
+      placeholder={blank}
+      value={draft ?? (blank !== undefined && value === 0 ? "" : show(value, kind, digits))}
       onFocus={(e) => {
         const n = kind === "percent" ? value * 100 : value;
-        setDraft(n === 0 ? "" : String(Math.round(n * 1e6) / 1e6));
+        start.current = value;
+        const text = n === 0 ? "" : String(Math.round(n * 1e6) / 1e6);
         const el = e.currentTarget;
-        requestAnimationFrame(() => el.select());
+        // Select at once, so a fast first key replaces the number instead of adding digits to it.
+        flushSync(() => setDraft(text));
+        el.select();
+        // A mouse click puts the cursor back after this, so select again unless typing has started.
+        requestAnimationFrame(() => {
+          if (document.activeElement === el && el.value === text) el.select();
+        });
       }}
       onChange={(e) => {
         setDraft(e.target.value);
         const v = read(e.target.value, kind);
-        if (v !== null && (max === undefined || v <= max)) onChange(v);
+        if (v !== null && fits(v)) onChange(v);
       }}
-      onBlur={() => setDraft(null)}
+      onBlur={() => {
+        // Typing 700 where 500 is the limit passes through 70. Go back to the old number, not to 70.
+        if (bad) onChange(start.current);
+        setDraft(null);
+      }}
       onKeyDown={(e) => {
         if (e.key === "Enter") e.currentTarget.blur();
       }}

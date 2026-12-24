@@ -8,7 +8,7 @@ type Mode = { kind: "sign-in" } | { kind: "sign-up" } | { kind: "join" | "reset"
 async function signIn(email: string, password: string): Promise<void> {
   const r = await fetch("/api/auth/sign-in/email", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password }) });
   if (r.ok) return;
-  throw new Error(r.status === 429 ? "Too many tries. Wait a minute, then try again." : r.status < 500 ? "That email and password do not match." : "Something went wrong on our side. Try again.");
+  throw new Error(r.status === 429 ? "Too many tries. Wait a minute, then try again." : r.status === 403 ? "Sign-in isn't set up for this web address. Whoever runs this site needs to check BETTER_AUTH_URL." : r.status < 500 ? "That email and password do not match." : "Something went wrong on our side. Try again.");
 }
 
 export function AccountForm({ mode, button }: { mode: Mode; button: string }) {

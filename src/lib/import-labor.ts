@@ -30,10 +30,12 @@ export function readLaborRows(all: string[][]): ImportedRole[] {
   };
   if (at >= 0) {
     const head = rows[at];
-    const hours = head.flatMap((c, i) => (HEAD.hours.test(c) && !/per hour|hourly/i.test(c) ? [i] : []));
-    const people = head.findIndex((c, i) => HEAD.people.test(c) && !hours.includes(i));
-    const pay = head.findIndex((c, i) => HEAD.pay.test(c) && !hours.includes(i) && i !== people);
-    const title = head.findIndex((c, i) => HEAD.title.test(c) && ![...hours, people, pay].includes(i));
+    const found = head.flatMap((c, i) => (HEAD.hours.test(c) && !/per hour|hourly/i.test(c) ? [i] : []));
+    // A total column next to yearly columns would otherwise be read as one more year.
+    const hours = found.length > 1 ? found.filter((i) => !/total/i.test(head[i])) : found;
+    const people = head.findIndex((c, i) => HEAD.people.test(c) && !found.includes(i));
+    const pay = head.findIndex((c, i) => HEAD.pay.test(c) && !found.includes(i) && i !== people);
+    const title = head.findIndex((c, i) => HEAD.title.test(c) && ![...found, people, pay].includes(i));
     for (const r of rows.slice(at + 1)) add(r[title] ?? "", pay >= 0 ? parseMoney(r[pay] ?? "") : null, people >= 0 ? parseMoney(r[people] ?? "") : null, hours.map((i) => parseMoney(r[i] ?? "") ?? 0));
     return out;
   }

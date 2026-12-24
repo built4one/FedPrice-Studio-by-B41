@@ -130,6 +130,8 @@ export function matchOccupation(title: string): string | null {
 
 export function guessLevel(title: string): LaborLine["level"] {
   if (/\b(senior|sr|lead|principal|chief|expert|sme|director|iii|iv|v|level (3|4|5)|3|4)\b/i.test(title)) return "senior";
+  // A manager of technicians is paid from the top of the technician range. Project and program managers have their own job data.
+  if (/\b(manager|supervisor|foreman|team leader)\b/i.test(title) && !/^11-|^13-1082/.test(matchOccupation(title) ?? "11-")) return "senior";
   if (/\b(junior|jr|entry|associate|assistant|trainee|apprentice|i|level 1|tier 1|1)\b/i.test(title)) return "entry";
   return "typical";
 }

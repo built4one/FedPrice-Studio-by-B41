@@ -54,6 +54,15 @@ export function Solicitation({ store, locked, reading, setReading, ai, signedIn 
       setBusy(null);
     }
   };
+  const readSample = async () => {
+    try {
+      const r = await fetch("/sample-solicitation.pdf");
+      if (!r.ok) throw new Error();
+      await read([new File([await r.blob()], "Sample solicitation.pdf", { type: "application/pdf" })]);
+    } catch {
+      setError("The sample could not be loaded. Check your connection.");
+    }
+  };
   const usePasted = () => {
     const pages = (text ?? "").split(/\f/).map((t, i) => ({ doc: "Pasted text", page: String(i + 1), text: t.trim() })).filter((p) => p.text);
     setDone(null);
@@ -91,7 +100,7 @@ export function Solicitation({ store, locked, reading, setReading, ai, signedIn 
               <button type="button" className="btn" onClick={() => input.current?.click()}>{reading ? "Add more files or an amendment" : "Choose files"}</button>
               <p className="mt-2 text-[15px]">or drop them here. PDF, Word, Excel, PowerPoint or ZIP.</p>
               <p className="mt-1 text-sm text-soft">Files are read on your computer. They are not uploaded.</p>
-              <button type="button" className="link-btn mt-2 text-sm" onClick={() => setText(text === null ? "" : null)}>{text === null ? "Paste text instead" : "Don't paste text"}</button>
+              <p className="mt-2 flex flex-wrap justify-center gap-x-5"><button type="button" className="link-btn text-sm" onClick={() => setText(text === null ? "" : null)}>{text === null ? "Paste text instead" : "Don't paste text"}</button>{!signedIn && !reading && <button type="button" className="link-btn text-sm" onClick={readSample}>Try it on a sample solicitation</button>}</p>
             </>
           )}
           <input ref={input} type="file" multiple accept={ACCEPT} className="sr-only" tabIndex={-1} aria-label="Solicitation files" onChange={(e) => { void read([...(e.target.files ?? [])]); e.target.value = ""; }} />
@@ -224,7 +233,7 @@ function About({ store, locked }: { store: BidStore; locked: boolean }) {
         {pick("setAside", "Set-aside", SET_ASIDES)}
         {pick("evaluation", "How offers are judged", EVALUATIONS)}
         {pick("work", "Kind of work", { services: "Services", supplies: "Supplies", construction: "General construction", trade: "Special trade construction", research: "Research and development" })}
-        <label className="label">Government&apos;s stated budget<NumberField kind="usd" digits={0} label="Stated budget" disabled={locked} value={b.statedBudget ?? 0} onChange={(v) => set("statedBudget", v > 0 ? v : null)} /></label>
+        <label className="label">Government&apos;s stated budget<NumberField kind="usd" digits={0} blank="Not stated" label="Stated budget" disabled={locked} value={b.statedBudget ?? 0} onChange={(v) => set("statedBudget", v > 0 ? v : null)} /></label>
         {b.kind === "rough" && <label className="label">How rough, plus or minus<NumberField kind="percent" digits={0} max={95} label="Range of the estimate" disabled={locked} value={b.roughSpread} onChange={(v) => set("roughSpread", v)} /></label>}
       </div>
       <div className="mt-4 grid gap-2">
