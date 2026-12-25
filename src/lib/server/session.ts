@@ -1,6 +1,7 @@
 import "server-only";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { getSessionCookie } from "better-auth/cookies";
 import type { z } from "zod";
 import { databaseMode, query } from "./db";
 import { auth, secretReady } from "./auth";
@@ -22,7 +23,8 @@ export const accountsReady = databaseMode !== "off" && secretReady;
 export async function currentMember(): Promise<Member | null> {
   // Asked for first, so a page built before the database was set up isn't frozen as "nobody is signed in".
   const sent = await headers();
-  if (!accountsReady) return null;
+  // Visitors have no session to look up, so the public pages keep working when the database doesn't.
+  if (!accountsReady || !getSessionCookie(sent)) return null;
   const session = await auth.api.getSession({ headers: sent });
   if (!session) return null;
   const [m] = await query<{ workspace_id: string; name: string; role: Member["role"] }>("select m.workspace_id, w.name, m.role from app.member m join app.workspace w on w.id = m.workspace_id where m.user_id = $1", [session.user.id]);
