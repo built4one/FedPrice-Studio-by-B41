@@ -119,7 +119,7 @@ async function fresh(): Promise<Built> {
   if (!head.ok) throw new Error(`SAM.gov's file answered ${head.status}`);
   const modified = Date.parse(head.headers.get("last-modified") ?? "");
   const version = `${tidy(head.headers.get("etag")) || modified}-${SHAPE}`;
-  // Notices close during the day, so the same file is read again after a few hours.
+  // The browser hides what has closed since the file came out, so the same file never needs reading twice.
   if (state.built?.version === version) return state.built;
   const saved = join(tmpdir(), `fedprice-notices-${version}.json.gz`);
   try {

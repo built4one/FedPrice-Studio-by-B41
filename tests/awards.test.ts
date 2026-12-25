@@ -35,8 +35,8 @@ describe("contracts ending soon", () => {
   });
 
   it("handles one short page and no matches", async () => {
-    usaspending([row("A", day(400)), row("B", day(30)), row("OLD", day(-30))]);
-    expect(await endingSoon({ ...ask, around: 9 }, NOW)).toMatchObject({ awards: [{ number: "B" }, { number: "A" }], page: 1, earlier: false, later: false });
+    usaspending([row("A", day(400)), row("B", day(30), { "Awarding Sub Agency": "Departmental Offices" }), row("OLD", day(-30))]);
+    expect(await endingSoon({ ...ask, around: 9 }, NOW)).toMatchObject({ awards: [{ number: "B", office: "Department of the Interior" }, { number: "A", office: "National Park Service" }], page: 1, earlier: false, later: false });
     usaspending([]);
     expect(await endingSoon({ ...ask, around: 9 }, NOW)).toMatchObject({ awards: [], earlier: false, later: false });
   });

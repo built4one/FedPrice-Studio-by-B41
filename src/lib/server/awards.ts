@@ -30,7 +30,7 @@ async function ask(filters: Filters, page: number, limit: number, sort: "End Dat
 const text = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 const sentence = (s: string) => (s === s.toUpperCase() ? s.charAt(0) + s.slice(1).toLowerCase() : s);
 const toAward = (r: Row): Award => ({
-  id: text(r.generated_internal_id), number: text(r["Award ID"]), company: text(r["Recipient Name"]) || "Not named", amount: Number(r["Award Amount"]) || 0, start: text(r["Start Date"]).slice(0, 10), end: text(r["End Date"]).slice(0, 10), agency: text(r["Awarding Agency"]), office: text(r["Awarding Sub Agency"]),
+  id: text(r.generated_internal_id), number: text(r["Award ID"]), company: text(r["Recipient Name"]) || "Not named", amount: Number(r["Award Amount"]) || 0, start: text(r["Start Date"]).slice(0, 10), end: text(r["End Date"]).slice(0, 10), agency: text(r["Awarding Agency"]), office: /^departmental offices$/i.test(text(r["Awarding Sub Agency"])) ? text(r["Awarding Agency"]) : text(r["Awarding Sub Agency"]),
   about: sentence(text(r.Description)).slice(0, 400), naics: text(r.NAICS?.code), naicsName: sentence(text(r.NAICS?.description)), state: text(r["Place of Performance State Code"]),
 });
 
