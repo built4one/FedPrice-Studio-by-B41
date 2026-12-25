@@ -34,7 +34,6 @@ Code and data came from one repository. The others shaped what to build and what
 | `Federal-ROM-Pricing-Studio` | The idea of a rough estimate as its own kind of bid. |
 | `ProPricerx2-Workbook-App-FedPrice` | The list of jobs a pricing department needs covered: basis of estimate, indirects, review, deliverables. |
 | `Federal-Pro-Price-` | Separate treatment of materials and subcontract costs. |
-| `fedprice-knowledge` | One made-up solicitation package used for testing, and the rules on sensitive material. Nothing was used from the employer-internal handoff folder. |
 | `FedPrice-Argon-Enterprise`, `FedPrice-Competitive-Intel---v1`, `PTW-App---Competitive-Pricing-Intelligence`, `PriceToWin-Public-Federal-Intel-App` | Nothing. They are about competitors and price to win, which belong in the add-on. |
 
 The earlier prototype in this repository was replaced. It is still in the git history.
