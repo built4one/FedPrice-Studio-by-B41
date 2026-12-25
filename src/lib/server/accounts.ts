@@ -7,6 +7,8 @@ import { HOUR, limit } from "./limit";
 import { accountsReady, UserError } from "./session";
 
 export const signUpOpen = () => accountsReady && process.env.SIGN_UP !== "closed";
+/** When a code is set, only people who were given it can start a workspace. Invite links don't need it. */
+export const signUpCode = () => process.env.SIGN_UP_CODE?.trim() || null;
 
 export function checkPassword(p: string): void {
   if (p.length < 10) throw new UserError("Use at least 10 characters for the password.");
@@ -31,7 +33,7 @@ export async function insertUser(c: PoolClient, u: { name: string; email: string
 }
 
 /** Creates a person and their company workspace together. The first person is the owner. */
-export async function signUp(input: { name: string; company: string; email: string; password: string }, ip: string): Promise<string> {
+export async function signUp(input: { name: string; company: string; email: string; password: string; code?: string }, ip: string): Promise<string> {
   if (!signUpOpen()) throw new UserError("New accounts are switched off on this site.", 403);
   const name = checkName(input.name);
   const company = input.company.trim();
@@ -39,6 +41,9 @@ export async function signUp(input: { name: string; company: string; email: stri
   const email = checkEmail(input.email);
   checkPassword(input.password);
   await limit(`sign-up:${ip}`, 10, HOUR, "Too many new accounts from this network. Try again in an hour.");
+  // Checked after the limit, so the code can't be guessed by trying many.
+  const code = signUpCode();
+  if (code && input.code?.trim().toLowerCase() !== code.toLowerCase()) throw new UserError("That access code isn't right. Check the one we sent you.", 403);
   const [taken] = await query('select 1 from app."user" where email = $1', [email]);
   if (taken) throw new UserError("That email already has an account. Sign in instead.", 409);
   const password = await (await auth.$context).password.hash(input.password);

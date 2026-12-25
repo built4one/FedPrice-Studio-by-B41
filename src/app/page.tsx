@@ -5,6 +5,7 @@ import { levelStyle } from "@/components/level";
 import { Page } from "@/components/page";
 import { Receipt } from "@/components/workspace/receipt";
 import { runChecks } from "@/lib/checks/run";
+import { contactEmail } from "@/lib/contact";
 import { calculate } from "@/lib/engine/calculate";
 import { levers } from "@/lib/engine/solve";
 import { usd } from "@/lib/format";
@@ -25,6 +26,7 @@ export default async function Home() {
   const shown = [...checks.filter((c) => c.level !== "pass").slice(0, 3), ...checks.filter((c) => c.level === "pass").slice(0, 1)];
   const options = levers(bid, target).slice(0, 3);
   const open = signUpOpen();
+  const contact = contactEmail();
   return (
     <Page member={null} wide>
       <div className="mx-auto grid max-w-[1180px] items-center gap-10 px-4 pt-10 pb-14 lg:grid-cols-[1fr_470px] lg:pt-16">
@@ -87,6 +89,7 @@ export default async function Home() {
           <p className="min-w-72 flex-1 text-xl font-semibold">See a whole bid, from solicitation to finished price.</p>
           <Link className="btn !min-h-12 !px-5 !text-base" href="/demo">Try the sample bid</Link>
           {open && <Link className="btn btn-plain !min-h-12 !px-5 !text-base" href="/sign-up">Create an account</Link>}
+          {contact && <a className="btn btn-plain !min-h-12 !px-5 !text-base" href={`mailto:${contact}?subject=FedPrice`}>Talk to us</a>}
         </div>
       </div>
       <footer className="mx-auto max-w-[1180px] px-4 py-8 text-sm text-soft">

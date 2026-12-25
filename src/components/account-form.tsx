@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Problem } from "./fields";
 import { api, ApiError } from "./workspace/store";
 
-type Mode = { kind: "sign-in" } | { kind: "sign-up" } | { kind: "join" | "reset"; token: string };
+type Mode = { kind: "sign-in" } | { kind: "sign-up"; code: boolean } | { kind: "join" | "reset"; token: string };
 
 async function signIn(email: string, password: string): Promise<void> {
   const r = await fetch("/api/auth/sign-in/email", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password }) });
@@ -22,7 +22,7 @@ export function AccountForm({ mode, button }: { mode: Mode; button: string }) {
     setError(null);
     try {
       let email = value("email").trim();
-      if (mode.kind === "sign-up") email = (await api<{ email: string }>("/api/sign-up", "POST", { name: value("name"), company: value("company"), email, password: value("password") })).email;
+      if (mode.kind === "sign-up") email = (await api<{ email: string }>("/api/sign-up", "POST", { name: value("name"), company: value("company"), email, password: value("password"), code: value("code") || undefined })).email;
       else if (mode.kind !== "sign-in") email = (await api<{ email: string }>("/api/links/accept", "POST", { token: mode.token, name: value("name"), email, password: value("password") })).email;
       await signIn(email, value("password"));
       location.assign("/bids");
@@ -42,6 +42,7 @@ export function AccountForm({ mode, button }: { mode: Mode; button: string }) {
         <input className="field" name="password" type="password" autoComplete={mode.kind === "sign-in" ? "current-password" : "new-password"} required minLength={mode.kind === "sign-in" ? 1 : 10} maxLength={128} />
         {mode.kind !== "sign-in" && <span className="text-soft">At least 10 characters</span>}
       </label>
+      {mode.kind === "sign-up" && mode.code && <label className="label">Access code<input className="field" name="code" autoComplete="off" required maxLength={100} /><span className="text-soft">We send this when you become a customer</span></label>}
       {error && <Problem>{error}</Problem>}
       <button className="btn" disabled={busy}>{busy ? "One moment…" : button}</button>
     </form>

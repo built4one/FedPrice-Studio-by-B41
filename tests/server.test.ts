@@ -135,3 +135,14 @@ it("limits paid calls by company, and starts over the next day", async () => {
   await s.query('update app."rateLimit" set "lastRequest" = "lastRequest" - 90000000 where key = $1', [`ai:${people.owner.workspaceId}`]);
   await s.paidCall("ai", people.owner.workspaceId);
 });
+
+it("asks for the access code when one is set, but not on an invite", async () => {
+  process.env.SIGN_UP_CODE = "Pilot-2027";
+  const person = { name: "New Buyer", company: "Buyer Co", email: "buyer@example.com", password };
+  await expect(s.signUp(person, "10.0.0.9")).rejects.toMatchObject({ status: 403 });
+  await expect(s.signUp({ ...person, code: "guess" }, "10.0.0.9")).rejects.toThrow(/access code/);
+  const link = await s.createLink(people.owner, "join");
+  await s.acceptLink(link.split("/").pop()!, { name: "Invited", email: "invited@example.com", password });
+  expect(await s.signUp({ ...person, code: " pilot-2027 " }, "10.0.0.9")).toBe("buyer@example.com");
+  delete process.env.SIGN_UP_CODE;
+});

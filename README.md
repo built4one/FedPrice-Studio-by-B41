@@ -68,6 +68,6 @@ On Supabase, use the **session pooler** address. The app sets the schema once pe
 ## Not built yet
 
 - Email. New accounts are not verified by email, and a forgotten password needs a link from the workspace owner.
-- Billing and plans.
+- Billing and plans. Until then, invoice customers and give them the `SIGN_UP_CODE`. Turning off a customer who stops paying is a manual change in the database.
 - Single sign-on and an audit export, which large companies will ask for.
 - The Government's own price template is not filled in automatically. "Copy rates for the Government's template" gives the numbers to paste.

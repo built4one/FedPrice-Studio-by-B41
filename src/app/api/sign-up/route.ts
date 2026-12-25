@@ -3,7 +3,7 @@ import { signUp } from "@/lib/server/accounts";
 import { sameHost } from "@/lib/server/origin";
 import { readBody, UserError } from "@/lib/server/session";
 
-const Body = z.object({ name: z.string().max(120), company: z.string().max(160), email: z.string().max(254), password: z.string().max(200) });
+const Body = z.object({ name: z.string().max(120), company: z.string().max(160), email: z.string().max(254), password: z.string().max(200), code: z.string().max(100).optional() });
 
 export async function POST(request: Request) {
   try {
