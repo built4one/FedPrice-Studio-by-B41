@@ -11,9 +11,12 @@ import { Problem } from "../fields";
 import { api } from "../workspace/store";
 import type { Capture } from "./data";
 
-/** Running contracts that end around a date. The work is usually bid again, and the time to meet the office is before that. */
-export function Ending({ capture }: { capture: Capture }) {
-  const [words, setWords] = useState("");
+const PAGE = 25;
+
+/** Running contracts that end around a date. The work is usually bid again, and the time to meet the office is before that. `about` is what someone just searched for among the open notices. */
+export function Ending({ capture, about = "" }: { capture: Capture; about?: string }) {
+  const [words, setWords] = useState(about);
+  const [max, setMax] = useState(PAGE);
   const [naics, setNaics] = useState<string | null>(null);
   const [state, setState] = useState("");
   const [around, setAround] = useState("9");
@@ -31,7 +34,9 @@ export function Ending({ capture }: { capture: Capture }) {
     setBusy(true);
     setError(null);
     try {
-      setPage(await api<Page>(`/api/awards?${new URLSearchParams({ naics: list.join(","), q: words.trim(), state, min, around, ...(at ? { page: String(at) } : {}) })}`));
+      const next = await api<Page>(`/api/awards?${new URLSearchParams({ naics: list.join(","), q: words.trim(), state, min, around, ...(at ? { page: String(at) } : {}) })}`);
+      setPage(next);
+      setMax(PAGE);
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -66,7 +71,7 @@ export function Ending({ capture }: { capture: Capture }) {
             <table className="rows w-full text-[15px]">
               <thead className="border-b border-line"><tr><th scope="col" className="th">Work</th><th scope="col" className="th !text-left">Who has it</th><th scope="col" className="th !text-left">Ends</th><th scope="col" className="th">Awarded so far</th><th scope="col" className="th"><span className="sr-only">Track</span></th></tr></thead>
               <tbody className="md:divide-y md:divide-line">
-                {page.awards.map((a) => {
+                {page.awards.slice(0, max).map((a) => {
                   const have = capture.opportunities.find((o) => o.doc.holder?.awardId === a.id);
                   return (
                     <tr key={a.id}>
@@ -81,6 +86,7 @@ export function Ending({ capture }: { capture: Capture }) {
               </tbody>
             </table>
           </div>
+          {page.awards.length > max && <button type="button" className="btn btn-plain mt-3 w-full" onClick={() => setMax(max + PAGE)}>Show more</button>}
           <div className="mt-3 flex flex-wrap items-center gap-2">
             {page.earlier && <button type="button" className="btn btn-plain btn-small" disabled={busy} onClick={() => look(page.page - 1)}>Ending earlier</button>}
             {page.later && <button type="button" className="btn btn-plain btn-small" disabled={busy} onClick={() => look(page.page + 1)}>Ending later</button>}

@@ -39,13 +39,13 @@ export function Pipeline({ data, signUp }: { data: CaptureData | null; signUp: b
   const active = useMemo(() => all.filter((s) => isActive(stageOf(s.doc, s.bid))), [all]);
   const { index } = useNotices(active.length > 0);
   const news = useMemo(() => {
-    const out = new Map<string, { text: string; big: boolean }>();
+    const out = new Map<string, { todo: string; text: string; big: boolean }>();
     if (index) for (const s of active) {
       const u = changed(index, s.doc.facts);
       const next = followOns(index, s.doc, 1)[0];
-      if (u) out.set(s.id, { text: u.changes.map((c) => (c.what === "New version posted" ? c.what : `${c.what}: now ${c.to}`)).join(". "), big: u.changes.some((c) => c.big) });
-      else if (gone(index, s.doc.facts)) out.set(s.id, { text: "No longer on SAM.gov. It may be cancelled", big: true });
-      else if (next) out.set(s.id, { text: `This may be the new solicitation: ${next.title}`, big: true });
+      if (u) out.set(s.id, { todo: "See what changed on SAM.gov", text: u.changes.map((c) => (c.what === "New version posted" ? c.what : `${c.what}: now ${c.to}`)).join(". "), big: u.changes.some((c) => c.big) });
+      else if (gone(index, s.doc.facts)) out.set(s.id, { todo: "Check whether this was cancelled", text: "No longer on SAM.gov. It may be cancelled", big: true });
+      else if (next) out.set(s.id, { todo: "See if this is the new solicitation", text: `This may be the new solicitation: ${next.title}`, big: true });
     }
     return out;
   }, [index, active]);
@@ -73,8 +73,9 @@ export function Pipeline({ data, signUp }: { data: CaptureData | null; signUp: b
             return (
               <section className={`mt-6 rounded-xl p-5 ${urgent ? "bg-warn-wash" : "bg-wash"}`} aria-label="Do this next">
                 <p className="text-sm font-semibold text-soft">Do this next</p>
-                <p className="mt-0.5 text-xl font-semibold">{n?.big ? n.text : step.text}</p>
+                <p className="mt-0.5 text-xl font-semibold">{n?.big ? n.todo : step.text}</p>
                 <p className="mt-1 text-[15px]">{top.doc.facts.title}{top.doc.facts.due && <>. <Due due={top.doc.facts.due} kind={top.doc.facts.kind} /></>}</p>
+                {n?.big && <p className="mt-1 text-[15px]">{n.text}</p>}
                 <Link className="btn mt-3" href={`/pipeline/${top.id}${n?.big ? "" : `#${step.where}`}`}>Open it</Link>
               </section>
             );

@@ -41,7 +41,7 @@ export default async function Home() {
           <h1 className="text-[2.3rem] leading-[1.1] sm:text-5xl">Find the right federal bid. Price it right.</h1>
           <p className="mt-5 max-w-xl text-lg text-soft">Search every open notice on SAM.gov and see which ones you can bid on. Then FedPrice builds the price with you, shows how every number was made, and catches what a contracting officer would question.</p>
           <form action="/find" role="search" className="mt-7 flex max-w-xl gap-2">
-            <input type="search" name="q" className="field !min-h-12 !text-lg" aria-label="What does your company do?" placeholder="What do you do? Try janitorial" maxLength={200} />
+            <input type="search" name="q" className="field !min-h-12 !text-lg" aria-label="What does your company do?" placeholder="Try janitorial" maxLength={200} />
             <button className="btn !min-h-12 !px-5 !text-base">Find work</button>
           </form>
           <p className="mt-4 text-[15px]">Already have a solicitation? <Link href="/demo">Try the sample bid</Link> or <Link href="/tools/rates">work out your rates</Link>. No account needed.</p>

@@ -31,6 +31,7 @@ export function Find({ data, start }: { data: CaptureData | null; start: string 
   const [editing, setEditing] = useState(false);
   const [max, setMax] = useState(PAGE);
   const [loose, setLoose] = useState(false);
+  const [carried, setCarried] = useState("");
   const [note, setNote] = useState<string | null>(null);
   const late = useDeferredValue(q);
   const found = useMemo(() => (index ? search(index, late, profile) : null), [index, late, profile]);
@@ -89,10 +90,10 @@ export function Find({ data, start }: { data: CaptureData | null; start: string 
       <div className={picked && tab === "open" ? "hidden lg:block" : ""}>
         <h1 className="text-3xl">Find work</h1>
         <div role="tablist" aria-label="What to look through" className="mt-3 flex gap-1 border-b border-line">
-          {([["open", "Open now"], ["ending", "Contracts ending soon"]] as const).map(([t, name]) => <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={`min-h-11 border-b-[3px] px-3 text-[15px] ${tab === t ? "border-accent font-semibold" : "border-transparent text-soft hover:text-ink"}`}>{name}</button>)}
+          {([["open", "Open now"], ["ending", "Contracts ending soon"]] as const).map(([t, name]) => <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => { setCarried(""); setTab(t); }} className={`min-h-11 border-b-[3px] px-3 text-[15px] ${tab === t ? "border-accent font-semibold" : "border-transparent text-soft hover:text-ink"}`}>{name}</button>)}
         </div>
       </div>
-      {tab === "ending" ? <Ending capture={capture} /> : (
+      {tab === "ending" ? <Ending capture={capture} about={carried} /> : (
         <>
           <div className={picked ? "hidden lg:block" : ""}>
             <form role="search" className="mt-5 flex gap-2" onSubmit={(e) => { e.preventDefault(); (document.activeElement as HTMLElement | null)?.blur(); }}>
@@ -135,7 +136,7 @@ export function Find({ data, start }: { data: CaptureData | null; start: string 
                   {note && <p className="mt-1 text-[15px] text-accent" role="status">{note}</p>}
                   {found.also.length > 0 && <p className="mt-1 text-sm text-soft">Also looked for {found.also.slice(0, 5).join(", ")}. Put words in &quot;quotes&quot; to match them exactly.</p>}
                   {found.noPlace > 0 && <p className="mt-1 text-sm text-soft">{num(found.noPlace)} more match but don&apos;t say where the work is. <button type="button" className="link-btn" onClick={() => change({ state: "" })}>Include every state</button></p>}
-                  {list.length === 0 ? <Nothing q={q} change={change} index={index!} profile={profile} /> : (
+                  {list.length === 0 ? <Nothing q={q} change={change} index={index!} profile={profile} running={() => { setCarried(q.text.replace(/"/g, "").trim()); setTab("ending"); }} /> : (
                     <ul className="panel mt-3 divide-y divide-line overflow-hidden">
                       {list.slice(0, max).map((h) => <Row key={h.n.id} h={h} index={index!} on={shown?.id === h.n.id} saved={capture.opportunities.some((o) => o.doc.facts.noticeId === h.n.id)} onOpen={open} />)}
                     </ul>
@@ -190,7 +191,7 @@ function Searches({ index, profile, current, onRun, onRemove }: { index: Index; 
         const n = fresh.get(s.id) ?? 0;
         return (
           <span key={s.id} className={`inline-flex items-center rounded-md border text-[15px] ${s.query === current ? "border-accent bg-wash" : "border-line bg-card"}`}>
-            <button type="button" className="min-h-9 pl-3" onClick={() => onRun(s, n > 0)}>{s.name}{n > 0 && <strong className="ml-1.5 text-accent">{num(n)} new</strong>}</button>
+            <button type="button" className="min-h-9 pl-3" onClick={() => onRun(s, n > 0)}>{s.name}{n > 0 && <>{" "}<strong className="text-accent">{num(n)} new</strong></>}</button>
             <button type="button" className="p-2 text-soft hover:text-ink" aria-label={`Remove the search ${s.name}`} onClick={() => onRemove(s.id)}><Close /></button>
           </span>
         );
@@ -200,7 +201,7 @@ function Searches({ index, profile, current, onRun, onRemove }: { index: Index; 
 }
 
 /** Says why nothing matched, by counting what one change would bring back. */
-function Nothing({ q, change, index, profile }: { q: Query; change: (p: Partial<Query>) => void; index: Index; profile: Profile }) {
+function Nothing({ q, change, index, profile, running }: { q: Query; change: (p: Partial<Query>) => void; index: Index; profile: Profile; running: () => void }) {
   const ideas = useMemo(() => {
     const tries: Array<[string, Partial<Query>]> = [];
     if (q.since) tries.push(["Include older notices", { since: "" }]);
@@ -220,6 +221,7 @@ function Nothing({ q, change, index, profile }: { q: Query; change: (p: Partial<
       <p className="font-semibold">Nothing open matches all of that.</p>
       {ideas.length > 0 ? <ul className="mt-2 grid justify-items-start gap-1">{ideas.map((i) => <li key={i.name}><button type="button" className="link-btn text-[15px]" onClick={() => change(i.patch)}>{i.name}</button> <span className="text-sm text-soft">{num(i.n)}</span></li>)}</ul>
         : <p className="mt-1 text-[15px] text-soft">Try a different word for the work. <button type="button" className="link-btn" onClick={() => change(EMPTY_QUERY)}>Start over</button></p>}
+      {q.text.trim().length > 2 && <p className="mt-2 text-[15px]">Or <button type="button" className="link-btn" onClick={running}>look for contracts that will be bid again</button></p>}
     </div>
   );
 }
