@@ -135,3 +135,44 @@ create table if not exists app.activity (
   at timestamptz not null default now()
 );
 create index if not exists activity_by_bid on app.activity (bid_id, id desc);
+
+-- What a company told the search about itself. One per workspace.
+create table if not exists app.profile (
+  workspace_id uuid primary key references app.workspace(id) on delete cascade,
+  doc jsonb not null,
+  rev integer not null default 1,
+  updated_by text references app."user"(id) on delete set null,
+  updated_at timestamptz not null default now()
+);
+
+-- Work a company is deciding on, bidding on, or tracking for later.
+create table if not exists app.opportunity (
+  id uuid primary key default gen_random_uuid(),
+  workspace_id uuid not null references app.workspace(id) on delete cascade,
+  notice_id text,
+  doc jsonb not null,
+  bid_id uuid references app.bid(id) on delete set null,
+  rev integer not null default 1,
+  created_by text references app."user"(id) on delete set null,
+  updated_by text references app."user"(id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  deleted_at timestamptz
+);
+create index if not exists opportunity_by_workspace on app.opportunity (workspace_id, updated_at desc) where deleted_at is null;
+-- The same notice can't be saved twice by two people in one company.
+create unique index if not exists opportunity_by_notice on app.opportunity (workspace_id, notice_id) where deleted_at is null and notice_id is not null;
+create index if not exists opportunity_by_bid on app.opportunity (bid_id) where bid_id is not null;
+
+-- Suppliers and subcontractors a company works with.
+create table if not exists app.partner (
+  id uuid primary key default gen_random_uuid(),
+  workspace_id uuid not null references app.workspace(id) on delete cascade,
+  doc jsonb not null,
+  rev integer not null default 1,
+  updated_by text references app."user"(id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  deleted_at timestamptz
+);
+create index if not exists partner_by_workspace on app.partner (workspace_id) where deleted_at is null;

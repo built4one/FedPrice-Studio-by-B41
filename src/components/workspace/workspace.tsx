@@ -2,8 +2,11 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { StepId } from "@/lib/checks/run";
+import type { Partner, Saved, SavedOpportunity } from "@/lib/capture/types";
 import type { Bid } from "@/lib/engine/types";
 import { usd } from "@/lib/format";
+import { propose } from "@/lib/reader/proposal";
+import { scan } from "@/lib/reader/scan";
 import type { SavedRateSet } from "@/lib/rates/types";
 import { STATUS_NAMES, type Status } from "@/lib/status";
 import { Lock, Redo, Undo } from "../icons";
@@ -36,16 +39,29 @@ export interface WorkspaceProps {
   onReset?: (blank: boolean) => void;
   signUp?: boolean;
   sample?: boolean;
+  /** The pipeline opportunity this price is for, with the partners its quotes came from. */
+  from?: SavedOpportunity | null;
+  partners?: Array<Saved<Partner>>;
 }
 
-export function Workspace({ initial, saved, sets, ai, ptw, onChange, onReset, signUp, sample }: WorkspaceProps) {
+/** The notice's own text, read like a file someone added. Attachments still have to be added by hand. */
+function noticeReading(bid: Bid, from: SavedOpportunity | null | undefined): Reading | null {
+  const text = from?.doc.source === "sam" ? from.doc.facts.description.trim() : "";
+  if (text.length < 200 || bid.requirements.length || bid.labor.length) return null;
+  const pages = [{ doc: "SAM.gov notice", page: "1", text }];
+  // Most of it is in the bid already. Show the notice only when it adds something.
+  if (!propose(bid, scan(pages)).some((i) => i.accept)) return null;
+  return { files: [{ name: "SAM.gov notice", status: "read", pages, scannedPages: [] }], originals: [], pages, ai: null };
+}
+
+export function Workspace({ initial, saved, sets, ai, ptw, onChange, onReset, signUp, sample, from, partners }: WorkspaceProps) {
   const [status, setStatus] = useState<Status>(saved?.status ?? "draft");
   const locked = status !== "draft";
   const store = useBid(initial, locked);
   const { bid } = store;
   const [step, setStep] = useState<StepId>("solicitation");
   const [open, setOpen] = useState<string | null>(null);
-  const [reading, setReading] = useState<Reading | null>(null);
+  const [reading, setReading] = useState<Reading | null>(() => noticeReading(initial, from));
   const [history, setHistory] = useState<History>(saved?.history ?? { versions: [], activity: [] });
   const demoVersions = useRef(new Map<number, Bid>());
   const rev = useRef(saved?.rev ?? 0);
@@ -144,6 +160,7 @@ export function Workspace({ initial, saved, sets, ai, ptw, onChange, onReset, si
               {signUp && <Link href="/sign-up" className="font-semibold">Create an account</Link>}
             </p>
           )}
+          {from && <p className="truncate pt-2.5 text-sm"><Link href={`/pipeline/${from.id}`}>Back to this opportunity in your pipeline</Link></p>}
           <div className="flex items-center gap-2 pt-3">
             <h1 className="min-w-0 flex-1 truncate text-lg" title={bid.basics.title}>{bid.basics.title || "Untitled bid"}</h1>
             {locked && <span className="inline-flex items-center gap-1.5 rounded-md bg-wash px-2 py-1 text-sm font-semibold text-accent"><Lock /> {STATUS_NAMES[status]}</span>}
@@ -167,9 +184,9 @@ export function Workspace({ initial, saved, sets, ai, ptw, onChange, onReset, si
       <div className="mx-auto grid max-w-[1320px] items-start gap-8 px-4 pt-6 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0">
           {state.kind === "failed" && <p role="alert" className="mb-5 rounded-lg bg-bad-wash px-3 py-2 text-[15px] text-bad">{state.message} {state.final ? <button type="button" className="link-btn !text-bad" onClick={() => location.reload()}>Reload</button> : "Trying again on its own. Keep this page open."}</p>}
-          {step === "solicitation" && <Solicitation store={store} locked={locked} reading={reading} setReading={setReading} ai={ai} signedIn={Boolean(id)} />}
+          {step === "solicitation" && <Solicitation store={store} locked={locked} reading={reading} setReading={setReading} ai={ai} signedIn={Boolean(id)} filesAt={from?.doc.facts.link || null} />}
           {step === "people" && <People store={store} locked={locked} open={open} setOpen={setOpen} />}
-          {step === "costs" && <Costs store={store} locked={locked} open={open} setOpen={setOpen} />}
+          {step === "costs" && <Costs store={store} locked={locked} open={open} setOpen={setOpen} from={from ?? null} partners={partners ?? []} />}
           {step === "rates" && <RatesStep store={store} locked={locked} sets={sets} demo={!id} />}
           {step === "price" && <PriceStep store={store} locked={locked} ptw={ptw} signedIn={Boolean(id)} reading={reading} />}
           {step === "send" && <Send store={store} locked={locked} status={status} backend={backend} go={go} />}

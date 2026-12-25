@@ -1,6 +1,9 @@
 "use client";
 import { Fragment, useState } from "react";
 import { newCost, spreadAmount, tripCost, yearlyHours } from "@/lib/engine/new-bid";
+import { landed } from "@/lib/capture/quotes";
+import { newQuotes, withQuotes } from "@/lib/capture/to-bid";
+import type { Partner, Saved, SavedOpportunity } from "@/lib/capture/types";
 import type { CostKind, CostLine, Trip } from "@/lib/engine/types";
 import { count, pct, usd } from "@/lib/format";
 import { STATE_CODES } from "@/lib/reader/scan";
@@ -20,8 +23,9 @@ const KINDS: Record<CostKind, { name: string; add: string; title: string }> = {
 };
 const NEW_TRIP: Trip = { city: "", state: "", trips: 1, people: 1, nights: 2, airfare: 450, ground: 120, lodging: 0, meals: 0, fiscalYear: null };
 
-export function Costs({ store, locked, open, setOpen }: { store: BidStore; locked: boolean; open: string | null; setOpen: (id: string | null) => void }) {
+export function Costs({ store, locked, open, setOpen, from, partners }: { store: BidStore; locked: boolean; open: string | null; setOpen: (id: string | null) => void; from: SavedOpportunity | null; partners: Array<Saved<Partner>> }) {
   const { bid, result, change } = store;
+  const waiting = from ? newQuotes(bid, from.doc) : [];
   const patch = (id: string, fn: (c: CostLine) => CostLine, field?: string) => change((b) => ({ ...b, costs: b.costs.map((c) => (c.id === id ? fn(c) : c)) }), field && `${id}.${field}`);
   const add = (kind: CostKind) => {
     const line = newCost(bid, kind, KINDS[kind].title, { clinId: (bid.clins.find((c) => kind === "travel" && /travel/i.test(c.title)) ?? bid.clins[0]).id, ...(kind === "travel" ? { trip: NEW_TRIP, amounts: spreadAmount(bid, tripCost(NEW_TRIP)) } : {}) });
@@ -32,6 +36,12 @@ export function Costs({ store, locked, open, setOpen }: { store: BidStore; locke
     <section aria-labelledby="costs-h">
       <h2 id="costs-h" className="text-2xl">What else will it cost?</h2>
       <p className="mt-1 max-w-2xl text-soft">Travel, materials, software and subcontractors who gave you a fixed price. Enter what each one costs you. Subcontractors who bill by the hour go in the People step.</p>
+      {from && waiting.length > 0 && !locked && (
+        <div className="mt-5 flex flex-wrap items-center gap-3 rounded-xl bg-wash p-4">
+          <p className="min-w-60 flex-1 text-[15px]"><strong>{waiting.length === 1 ? `You picked a quote from ${waiting[0].company || "a supplier"} that isn't in this price.` : `You picked ${waiting.length} quotes that aren't in this price.`}</strong> {usd(waiting.reduce((t, q) => t + landed(q), 0), 2)}</p>
+          <button type="button" className="btn btn-small" onClick={() => change((b) => withQuotes(b, from.doc, partners))}>Add {waiting.length === 1 ? "it" : "them"}</button>
+        </div>
+      )}
       {bid.costs.length > 0 && (
         <div className="panel mt-5 overflow-x-auto">
           <table className="rows w-full text-[15px]">

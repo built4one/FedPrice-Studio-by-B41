@@ -63,24 +63,24 @@ export function useBid(initial: Bid, locked: boolean): BidStore {
 export type SaveState = { kind: "saved" } | { kind: "saving" } | { kind: "waiting" } | { kind: "failed"; message: string; final: boolean };
 
 /** Saves a moment after typing stops. One save runs at a time, and a newer change waits its turn. */
-export function useAutosave(bid: Bid, save: (b: Bid) => Promise<void>, enabled: boolean): { state: SaveState; flush: () => Promise<boolean> } {
+export function useAutosave<T>(doc: T, save: (doc: T) => Promise<void>, enabled: boolean): { state: SaveState; flush: () => Promise<boolean> } {
   const [state, setState] = useState<SaveState>({ kind: "saved" });
-  const saved = useRef(bid);
-  const latest = useRef(bid);
+  const saved = useRef(doc);
+  const latest = useRef(doc);
   const running = useRef<Promise<boolean> | null>(null);
   const stopped = useRef(false);
-  latest.current = bid;
+  latest.current = doc;
 
   const flush = useCallback(async (): Promise<boolean> => {
     if (running.current) await running.current;
     if (stopped.current) return false;
     if (saved.current === latest.current) return true;
-    const doc = latest.current;
+    const next = latest.current;
     setState({ kind: "saving" });
-    const run = save(doc).then(
+    const run = save(next).then(
       () => {
-        saved.current = doc;
-        setState(latest.current === doc ? { kind: "saved" } : { kind: "waiting" });
+        saved.current = next;
+        setState(latest.current === next ? { kind: "saved" } : { kind: "waiting" });
         return true;
       },
       (e: unknown) => {
@@ -97,11 +97,18 @@ export function useAutosave(bid: Bid, save: (b: Bid) => Promise<void>, enabled: 
   }, [save]);
 
   useEffect(() => {
-    if (!enabled || saved.current === bid || stopped.current) return;
+    if (!enabled || saved.current === doc || stopped.current) return;
     setState((x) => (x.kind === "saving" ? x : { kind: "waiting" }));
     const t = setTimeout(() => void flush(), 900);
     return () => clearTimeout(t);
-  }, [bid, enabled, flush]);
+  }, [doc, enabled, flush]);
+
+  // Following a link inside the app ends the wait, so save on the way out.
+  const last = useRef(flush);
+  last.current = flush;
+  useEffect(() => {
+    if (enabled) return () => void last.current();
+  }, [enabled]);
 
   // Try again on its own after a dropped connection.
   useEffect(() => {

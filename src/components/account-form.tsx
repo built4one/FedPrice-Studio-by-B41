@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { hasSavedWork } from "./capture/saved-here";
 import { Problem } from "./fields";
 import { api, ApiError } from "./workspace/store";
 
@@ -25,7 +26,8 @@ export function AccountForm({ mode, button }: { mode: Mode; button: string }) {
       if (mode.kind === "sign-up") email = (await api<{ email: string }>("/api/sign-up", "POST", { name: value("name"), company: value("company"), email, password: value("password"), code: value("code") || undefined })).email;
       else if (mode.kind !== "sign-in") email = (await api<{ email: string }>("/api/links/accept", "POST", { token: mode.token, name: value("name"), email, password: value("password") })).email;
       await signIn(email, value("password"));
-      location.assign("/bids");
+      // Someone who saved work before signing in lands where they can bring it with them.
+      location.assign(hasSavedWork() ? "/pipeline" : "/bids");
     } catch (x) {
       setError(x instanceof TypeError && !(x instanceof ApiError) ? "You appear to be offline. Check your connection." : (x as Error).message);
       setBusy(false);

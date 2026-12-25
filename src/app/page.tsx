@@ -1,9 +1,12 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Reasons } from "@/components/capture/bits";
 import { HourCalculator } from "@/components/hour-calculator";
 import { levelStyle } from "@/components/level";
 import { Page } from "@/components/page";
 import { Receipt } from "@/components/workspace/receipt";
+import { fit } from "@/lib/capture/fit";
+import { Profile, STATUS_LABELS } from "@/lib/capture/types";
 import { runChecks } from "@/lib/checks/run";
 import { contactEmail } from "@/lib/contact";
 import { calculate } from "@/lib/engine/calculate";
@@ -20,8 +23,12 @@ const bid = sampleBid();
 const result = calculate(bid);
 const target = Math.round((result.total.price * 0.95) / 10_000) * 10_000;
 
+const SAMPLE_PROFILE = Profile.parse({ naics: [bid.basics.naics.slice(0, 4)], small: "yes", receipts: 6_000_000, statuses: bid.basics.setAside === "none" || bid.basics.setAside === "small" ? [] : [bid.basics.setAside] });
+const ASIDE = { none: "NONE", small: "SBA", "8a": "8A", hubzone: "HZC", sdvosb: "SDVOSBC", wosb: "WOSB" }[bid.basics.setAside];
+
 export default async function Home() {
   if (await currentMember()) redirect("/bids");
+  const match = fit(SAMPLE_PROFILE, { setAside: ASIDE, naics: bid.basics.naics, state: bid.basics.state ?? "", kind: "solicitation", due: new Date(Date.now() + 26 * 86_400_000).toISOString().slice(0, 10), sole: false });
   const checks = runChecks(bid, result);
   const shown = [...checks.filter((c) => c.level !== "pass").slice(0, 3), ...checks.filter((c) => c.level === "pass").slice(0, 1)];
   const options = levers(bid, target).slice(0, 3);
@@ -31,13 +38,13 @@ export default async function Home() {
     <Page member={null} wide>
       <div className="mx-auto grid max-w-[1180px] items-center gap-10 px-4 pt-10 pb-14 lg:grid-cols-[1fr_470px] lg:pt-16">
         <div>
-          <h1 className="text-[2.3rem] leading-[1.1] sm:text-5xl">Price a federal bid without a full-time pricer</h1>
-          <p className="mt-5 max-w-xl text-lg text-soft">Drop in the solicitation. FedPrice builds the price with you, shows how every number was made, and catches what a contracting officer would question.</p>
-          <div className="mt-7 flex flex-wrap items-center gap-3">
-            <Link className="btn !min-h-12 !px-5 !text-base" href="/demo">Try the sample bid</Link>
-            <Link className="btn btn-plain !min-h-12 !px-5 !text-base" href="/tools/rates">Work out my rates</Link>
-          </div>
-          <p className="mt-3 text-[15px] text-soft">No account needed for either one.</p>
+          <h1 className="text-[2.3rem] leading-[1.1] sm:text-5xl">Find the right federal bid. Price it right.</h1>
+          <p className="mt-5 max-w-xl text-lg text-soft">Search every open notice on SAM.gov and see which ones you can bid on. Then FedPrice builds the price with you, shows how every number was made, and catches what a contracting officer would question.</p>
+          <form action="/find" role="search" className="mt-7 flex max-w-xl gap-2">
+            <input type="search" name="q" className="field !min-h-12 !text-lg" aria-label="What does your company do?" placeholder="What do you do? Try janitorial" maxLength={200} />
+            <button className="btn !min-h-12 !px-5 !text-base">Find work</button>
+          </form>
+          <p className="mt-4 text-[15px]">Already have a solicitation? <Link href="/demo">Try the sample bid</Link> or <Link href="/tools/rates">work out your rates</Link>. No account needed.</p>
         </div>
         <HourCalculator example={SAMPLE_RATES} />
       </div>
@@ -56,7 +63,15 @@ export default async function Home() {
       </div>
 
       <div className="mx-auto grid max-w-[1180px] gap-16 px-4 py-14">
-        <Feature title="It reads the solicitation first" text="Add the PDF, Word and Excel files. FedPrice pulls out the dates, option years, line items, estimated hours, amounts everyone must use, and the clauses that change your price. Each one links to the page it came from, and nothing goes in until you say so. Files are read on your computer, not uploaded.">
+        <Feature title="It tells you which ones are worth your time" text="Say what your company does once. FedPrice checks each notice against its own small business limit, the set-aside, your industries and the days left, and gives you the reasons. When SAM.gov moves a due date or changes who can bid, your pipeline says so.">
+          <div className="panel p-5">
+            <p className="font-semibold">{bid.basics.title}</p>
+            <p className="text-sm text-soft">Sample notice, for a small {SAMPLE_PROFILE.statuses.map((s) => STATUS_LABELS[s]).join(" and ")} company</p>
+            <p className="mt-3 font-semibold text-accent">{match.label}</p>
+            <div className="mt-1.5"><Reasons list={match.reasons} /></div>
+          </div>
+        </Feature>
+        <Feature title="Then it reads the solicitation" text="Add the PDF, Word and Excel files. FedPrice pulls out the dates, option years, line items, estimated hours, amounts everyone must use, and the clauses that change your price. Each one links to the page it came from, and nothing goes in until you say so. Files are read on your computer, not uploaded.">
           <ul className="panel divide-y divide-line">
             {bid.requirements.slice(0, 4).map((q) => <li key={q.id} className="px-4 py-3 text-[15px]">{q.text}<span className="block text-sm text-soft">{q.source ? `Page ${q.source.page} of the sample solicitation` : ""}</span></li>)}
           </ul>
@@ -86,8 +101,9 @@ export default async function Home() {
 
       <div className="border-t border-line bg-card">
         <div className="mx-auto flex max-w-[1180px] flex-wrap items-center gap-x-8 gap-y-4 px-4 py-10">
-          <p className="min-w-72 flex-1 text-xl font-semibold">See a whole bid, from solicitation to finished price.</p>
-          <Link className="btn !min-h-12 !px-5 !text-base" href="/demo">Try the sample bid</Link>
+          <p className="min-w-72 flex-1 text-xl font-semibold">See what is open for your kind of work today.</p>
+          <Link className="btn !min-h-12 !px-5 !text-base" href="/find">Find work</Link>
+          <Link className="btn btn-plain !min-h-12 !px-5 !text-base" href="/demo">Try the sample bid</Link>
           {open && <Link className="btn btn-plain !min-h-12 !px-5 !text-base" href="/sign-up">Create an account</Link>}
           {contact && <a className="btn btn-plain !min-h-12 !px-5 !text-base" href={`mailto:${contact}?subject=FedPrice`}>Talk to us</a>}
         </div>

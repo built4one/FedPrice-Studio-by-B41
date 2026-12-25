@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { calculate } from "@/lib/engine/calculate";
+import { Opportunity, Partner, Profile, QuoteRow } from "@/lib/capture/types";
 import { sampleBid } from "@/lib/sample";
 import type { Member } from "@/lib/server/session";
 
@@ -16,6 +17,7 @@ if (process.env.TEST_DATABASE_URL) process.env.DATABASE_URL = process.env.TEST_D
 
 type Server = typeof import("@/lib/server/accounts") & typeof import("@/lib/server/bids") & typeof import("@/lib/server/links") & typeof import("@/lib/server/rates") & typeof import("@/lib/server/team") & typeof import("@/lib/server/limit") & Pick<typeof import("@/lib/server/db"), "query">;
 let s: Server;
+let c: typeof import("@/lib/server/capture");
 const people: Record<string, Member> = {};
 const member = async (email: string): Promise<Member> => {
   const [m] = await s.query<{ id: string; name: string; workspace_id: string; workspace: string; role: Member["role"] }>('select u.id, u.name, m.workspace_id, w.name as workspace, m.role from app."user" u join app.member m on m.user_id = u.id join app.workspace w on w.id = m.workspace_id where u.email = $1', [email]);
@@ -26,6 +28,7 @@ const password = "long enough password";
 beforeAll(async () => {
   const [a, b, l, r, t, k, d] = await Promise.all([import("@/lib/server/accounts"), import("@/lib/server/bids"), import("@/lib/server/links"), import("@/lib/server/rates"), import("@/lib/server/team"), import("@/lib/server/limit"), import("@/lib/server/db")]);
   s = { ...a, ...b, ...l, ...r, ...t, ...k, query: d.query };
+  c = await import("@/lib/server/capture");
   await s.signUp({ name: "Owner One", company: "First Co", email: "One@Example.com", password }, "10.0.0.1");
   await s.signUp({ name: "Owner Two", company: "Second Co", email: "two@example.com", password }, "10.0.0.2");
   people.owner = await member("one@example.com");
@@ -145,4 +148,63 @@ it("asks for the access code when one is set, but not on an invite", async () =>
   await s.acceptLink(link.split("/").pop()!, { name: "Invited", email: "invited@example.com", password });
   expect(await s.signUp({ ...person, code: " pilot-2027 " }, "10.0.0.9")).toBe("buyer@example.com");
   delete process.env.SIGN_UP_CODE;
+});
+
+describe("pipeline", () => {
+  const doc = (noticeId: string | null, title = "Help desk support") => Opportunity.parse({ source: "sam", facts: { noticeId, title, number: "47QTCA27Q0001", agency: "General Services Administration", kind: "solicitation", setAside: "SDVOSBC", due: "2027-06-01", naics: "541513", description: "Long text" } });
+
+  it("keeps one copy of a notice per company, and only that company sees it", async () => {
+    const id = "a".repeat(32);
+    const first = await c.addOpportunity(people.owner, doc(id));
+    expect(await c.addOpportunity(people.mate, doc(id))).toEqual({ id: first.id, existing: true });
+    expect((await c.addOpportunity(people.stranger, doc(id))).existing).toBe(false);
+    await expect(c.readOpportunity(people.stranger, first.id)).rejects.toThrow(/does not exist/);
+    await expect(c.saveOpportunity(people.stranger, first.id, 1, doc(id))).rejects.toThrow(/does not exist/);
+    await expect(c.removeOpportunity(people.stranger, first.id)).rejects.toThrow(/does not exist/);
+    await expect(c.startBid(people.stranger, first.id)).rejects.toThrow(/does not exist/);
+    const [row] = await c.listOpportunities(people.owner);
+    expect(row.doc.facts).toMatchObject({ title: "Help desk support", description: "" });
+    expect((await c.readOpportunity(people.mate, first.id)).doc.facts.description).toBe("Long text");
+    await c.removeOpportunity(people.owner, first.id);
+    expect((await c.addOpportunity(people.owner, doc(id))).existing).toBe(false);
+  });
+  it("stops two people from overwriting each other, and signs the log itself", async () => {
+    const { id } = await c.addOpportunity(people.owner, doc("b".repeat(32)));
+    const o = await c.readOpportunity(people.owner, id);
+    const next = { ...o.doc, stage: "bidding" as const, decision: { go: true, why: "Good fit", by: "Forged", at: "" }, log: [{ at: "", by: "Forged", what: "Forged" }] };
+    const done = await c.saveOpportunity(people.mate, id, o.rev, next);
+    expect(done.doc.decision!.by).toBe("Team Mate");
+    expect(done.doc.log.map((l) => [l.by, l.what])).toEqual([["Team Mate", "Decided to bid: Good fit"], ["Owner One", "Saved this opportunity"]]);
+    await expect(c.saveOpportunity(people.owner, id, o.rev, next)).rejects.toThrow(/Someone else changed/);
+  });
+  it("starts one bid with chosen quotes, and follows the bid's status", async () => {
+    const partner = await c.addPartner(people.owner, Partner.parse({ company: "Acme", small: "yes", statuses: ["sdvosb"] }));
+    const { id } = await c.addOpportunity(people.owner, { ...doc("c".repeat(32)), quotes: [QuoteRow.parse({ id: "q1", partnerId: partner, company: "Acme", kind: "subcontract", what: "Tier 3 support", unitPrice: 90_000, every: "year", status: "chosen" })] });
+    const bids = await Promise.all([c.startBid(people.owner, id), c.startBid(people.mate, id)]);
+    expect(bids[0]).toBe(bids[1]);
+    const bid = await s.readBid(people.owner, bids[0]);
+    expect(bid.doc.basics).toMatchObject({ setAside: "sdvosb", solicitation: "47QTCA27Q0001", dueDate: "2027-06-01" });
+    expect(bid.doc.costs[0]).toMatchObject({ company: "Acme", similarlySituated: true, quoteId: "q1" });
+    expect((await s.listBids(people.owner)).filter((b) => b.title === "Help desk support")).toHaveLength(1);
+    expect((await c.opportunityOf(people.owner, bids[0]))!.id).toBe(id);
+    expect(await c.opportunityOf(people.stranger, bids[0])).toBeNull();
+    const o = await c.readOpportunity(people.owner, id);
+    expect(o).toMatchObject({ doc: { stage: "bidding" }, bid: { id: bids[0], status: "draft" } });
+    await s.deleteBid(people.owner, bids[0]);
+    expect((await c.readOpportunity(people.owner, id)).bid).toBeNull();
+    expect(await c.startBid(people.owner, id)).not.toBe(bids[0]);
+  });
+  it("saves the company profile and partners for the whole company", async () => {
+    expect(await c.readProfile(people.owner)).toMatchObject({ rev: 0, doc: { small: "unsure" } });
+    const mine = Profile.parse({ small: "yes", naics: ["541513"] });
+    expect(await c.saveProfile(people.owner, 0, mine)).toBe(1);
+    expect((await c.readProfile(people.mate)).doc.naics).toEqual(["541513"]);
+    expect((await c.readProfile(people.stranger)).doc.naics).toEqual([]);
+    await expect(c.saveProfile(people.mate, 0, mine)).rejects.toThrow(/Someone else changed/);
+    expect(await c.saveProfile(people.mate, 1, mine)).toBe(2);
+    const id = await c.addPartner(people.stranger, Partner.parse({ company: "Beta" }));
+    await expect(c.savePartner(people.owner, id, 1, Partner.parse({ company: "Taken" }))).rejects.toThrow();
+    await c.removePartner(people.owner, id);
+    expect((await c.listPartners(people.stranger)).map((p) => p.doc.company)).toEqual(["Beta"]);
+  });
 });

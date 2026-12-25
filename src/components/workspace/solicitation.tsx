@@ -21,7 +21,7 @@ export interface Reading {
 
 const ACCEPT = ".pdf,.docx,.xlsx,.xlsm,.pptx,.txt,.csv,.html,.htm,.zip";
 
-export function Solicitation({ store, locked, reading, setReading, ai, signedIn }: { store: BidStore; locked: boolean; reading: Reading | null; setReading: (r: Reading | null) => void; ai: boolean; signedIn: boolean }) {
+export function Solicitation({ store, locked, reading, setReading, ai, signedIn, filesAt }: { store: BidStore; locked: boolean; /** SAM.gov page the files are on, for a bid that came from the pipeline. */ filesAt: string | null; reading: Reading | null; setReading: (r: Reading | null) => void; ai: boolean; signedIn: boolean }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [text, setText] = useState<string | null>(null);
@@ -87,6 +87,7 @@ export function Solicitation({ store, locked, reading, setReading, ai, signedIn 
     <section aria-labelledby="sol-h">
       <h2 id="sol-h" className="text-2xl">Start with the solicitation</h2>
       <p className="mt-1 max-w-2xl text-soft">Add the files and FedPrice pulls out the dates, periods, line items, hours and the clauses that change your price. You approve each one before it goes into the bid.</p>
+      {filesAt && !locked && !reading?.originals.length && <p className="mt-3 max-w-2xl rounded-lg bg-wash px-3 py-2 text-[15px]">The facts from the notice are already in. Next, <a href={filesAt} target="_blank" rel="noreferrer">download the files from its SAM.gov page</a> and add them here.</p>}
 
       {!locked && (
         <div

@@ -82,6 +82,8 @@ export const CostLine = z.object({
   /** The Government told every offeror to use this exact amount, so nothing is added to it. */
   fixedByGovernment: z.boolean().default(false),
   trip: Trip.nullable().default(null),
+  /** The pipeline quote this came from, so it is never added twice. */
+  quoteId: z.string().max(60).nullable().default(null),
   basis: text(4000).default(""),
 });
 export type CostLine = z.infer<typeof CostLine>;

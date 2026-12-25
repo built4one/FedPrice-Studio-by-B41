@@ -43,7 +43,7 @@ export function newLabor(bid: Bid, title: string, over: Partial<LaborLine> = {})
 }
 
 export const newCost = (bid: Bid, kind: CostKind, title: string, over: Partial<CostLine> = {}): CostLine => ({
-  id: newId("x"), clinId: bid.clins[0].id, kind, title, company: "", similarlySituated: false, amounts: spreadAmount(bid, 0), escalate: kind === "travel", fixedByGovernment: false, trip: null, basis: "", ...over,
+  id: newId("x"), clinId: bid.clins[0].id, kind, title, company: "", similarlySituated: false, amounts: spreadAmount(bid, 0), escalate: kind === "travel", fixedByGovernment: false, trip: null, quoteId: null, basis: "", ...over,
 });
 
 /** Adding or resizing a period keeps every line's yearly level, so a new option year never starts at zero. */
