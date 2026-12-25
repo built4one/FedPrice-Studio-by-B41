@@ -23,6 +23,7 @@ Both use the same workspace. The difference is depth: the first screen asks only
 
 Finding a bid, deciding on it and pricing it usually happen in three places, and the facts get retyped each time. Here they are one path.
 
+- **A list from a website.** A company enters its web address. FedPrice reads what it does, its industry codes and its certifications, and shows the words each came from. A person corrects that before anything is picked. The list leaves out what the company can't bid as the prime and what closes within three days, and says how many. Each pick says why it is there.
 - **Search with reasons.** The search covers every open notice in SAM.gov's daily public file. Say what the company does once, and each notice shows whether the company can bid, by the set-aside and the size limit for that notice's own industry, and how long is left. A word that only appears in standard clauses doesn't count as a match.
 - **Contracts ending soon.** The best time to meet an office is before the solicitation is written. This lists running contracts by when they end, and who holds them.
 - **A bid decision someone can explain later.** Seven plain questions, the facts already known, and a line for why. It says where the answers lean. It doesn't give a percent chance of winning, because nobody has the data to back one.

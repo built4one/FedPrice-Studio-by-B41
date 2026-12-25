@@ -1,7 +1,9 @@
 import type { Bid } from "../engine/types";
 import { industry, SIZE_SOURCE, sizeLimit } from "../reference/naics";
 import { daysLeft, takesOffers, type NoticeKind } from "./notices";
+import { flat, parseText, starts } from "./phrases";
 import { STATUS_LABELS, type Profile, type Status } from "./types";
+import { sameSort } from "./work";
 
 interface Rule {
   /** Who can bid, in plain English. */
@@ -93,9 +95,17 @@ export interface FitInput {
   due: string;
   sole: boolean;
   description?: string;
+  title?: string;
 }
 
-export const hasProfile = (p: Profile) => p.naics.length > 0 || p.small !== "unsure" || p.statuses.length > 0 || p.receipts !== null || p.employees !== null;
+/** The kinds of work on the company's list that the title names. */
+export function offersIn(p: Profile, title: string, naics: string): string[] {
+  if (!p.offers.length || !title) return [];
+  const t = flat(title);
+  return p.offers.filter((o) => sameSort(o, naics) && parseText(o).groups.every((g) => starts(t, g)));
+}
+
+export const hasProfile = (p: Profile) => p.offers.length > 0 || p.naics.length > 0 || p.small !== "unsure" || p.statuses.length > 0 || p.receipts !== null || p.employees !== null;
 
 /** How well a notice suits a company, with every reason stated. No chance of winning is claimed, because nothing public can tell you that. */
 export function fit(p: Profile, n: FitInput, now = Date.now()): Fit {
@@ -104,6 +114,11 @@ export function fit(p: Profile, n: FitInput, now = Date.now()): Fit {
   const e = eligible(p, n);
   reasons.push(e);
   if (e.level === "good") score += n.setAside && n.setAside !== "NONE" ? 15 : 0;
+  const named = offersIn(p, n.title ?? "", n.naics);
+  if (named.length) {
+    score += 20;
+    reasons.push({ level: "good", text: `The title names work you do: ${named.slice(0, 3).join(", ")}` });
+  }
   if (p.naics.length) {
     if (n.naics && p.naics.some((c) => n.naics.startsWith(c))) {
       score += 25;
@@ -112,7 +127,8 @@ export function fit(p: Profile, n: FitInput, now = Date.now()): Fit {
       score += 10;
       reasons.push({ level: "good", text: `Close to your industry: ${n.naics}${industry(n.naics) ? ` ${industry(n.naics)!.name}` : ""}` });
     } else {
-      score -= 20;
+      // Offices often file work under a neighboring code, so the title says more than the number.
+      score -= named.length ? 5 : 20;
       reasons.push({ level: "bad", text: n.naics ? `Outside the industries you listed: ${n.naics}${industry(n.naics) ? ` ${industry(n.naics)!.name}` : ""}` : "The notice gives no industry code" });
     }
   }

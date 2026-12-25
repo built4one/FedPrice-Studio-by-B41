@@ -4,6 +4,7 @@ import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } f
 import { hasProfile, setAsideRule } from "@/lib/capture/fit";
 import { takesOffers, KINDS, WORK } from "@/lib/capture/notices";
 import { agencies, EMPTY_QUERY, fromParams, search, toParams, type Hit, type Index, type Query } from "@/lib/capture/search";
+import { looksLikeSite } from "@/lib/capture/site";
 import type { Profile } from "@/lib/capture/types";
 import { newId } from "@/lib/engine/new-bid";
 import { count, num, shortDate } from "@/lib/format";
@@ -13,20 +14,27 @@ import { Close } from "../icons";
 import { Due, FitLabel } from "./bits";
 import { useCapture, useNotices, type CaptureData } from "./data";
 import { Ending } from "./ending";
+import { ForYou } from "./for-you";
 import { NoticeView } from "./notice-view";
 import { ProfileForm } from "./profile-form";
 
 const PAGE = 40;
-const newest = (i: Index) => i.all.reduce((t, n) => (n.posted > t ? n.posted : t), "");
+export const newest = (i: Index) => i.all.reduce((t, n) => (n.posted > t ? n.posted : t), "");
+
+type Tab = "you" | "open" | "ending";
+const TABS: Array<[Tab, string]> = [["you", "For you"], ["open", "Open now"], ["ending", "Contracts ending soon"]];
+const tabIn = (p: URLSearchParams): Tab => TABS.find(([t]) => t === p.get("tab"))?.[0] ?? "open";
 
 export function Find({ data, start }: { data: CaptureData | null; start: string }) {
   const first = new URLSearchParams(start);
   const capture = useCapture(data);
   const { profile } = capture;
   const { index, error, retry } = useNotices();
-  const [q, setQ] = useState<Query>(() => fromParams(first));
+  // Someone who typed their web address into a search box wants it read, not searched for.
+  const [site, setSite] = useState<string | null>(() => (looksLikeSite(first.get("q") ?? "") ? first.get("q")!.trim() : null));
+  const [q, setQ] = useState<Query>(() => (site ? { ...fromParams(first), text: "" } : fromParams(first)));
   const [id, setId] = useState<string | null>(first.get("n"));
-  const [tab, setTab] = useState<"open" | "ending">(first.get("tab") === "ending" ? "ending" : "open");
+  const [tab, setTab] = useState<Tab>(site ? "you" : tabIn(first));
   const [filters, setFilters] = useState(false);
   const [editing, setEditing] = useState(false);
   const [max, setMax] = useState(PAGE);
@@ -42,8 +50,9 @@ export function Find({ data, start }: { data: CaptureData | null; start: string 
   const url = useCallback((over: { id?: string | null; tab?: string } = {}) => {
     const p = toParams(q);
     const n = over.id === undefined ? id : over.id;
-    if ((over.tab ?? tab) === "ending") p.set("tab", "ending");
-    else if (n) p.set("n", n);
+    const t = over.tab ?? tab;
+    if (t !== "open") p.set("tab", t);
+    if (n && t !== "ending") p.set("n", n);
     return `/find${p.size ? `?${p}` : ""}`;
   }, [q, id, tab]);
   useEffect(() => {
@@ -54,11 +63,18 @@ export function Find({ data, start }: { data: CaptureData | null; start: string 
       const p = new URLSearchParams(location.search);
       setQ(fromParams(p));
       setId(p.get("n"));
-      setTab(p.get("tab") === "ending" ? "ending" : "open");
+      setTab(tabIn(p));
     };
     addEventListener("popstate", back);
     return () => removeEventListener("popstate", back);
   }, []);
+  // Someone whose company is known lands on their own list, unless a link asked for something else.
+  const landed = useRef(start !== "" || site !== null);
+  useEffect(() => {
+    if (!capture.ready || landed.current) return;
+    landed.current = true;
+    if (profile.offers.length) setTab("you");
+  }, [capture.ready, profile]);
   const pane = useRef<HTMLDivElement>(null);
   const open = (n: string) => {
     // On a phone the notice covers the list, so the back button should bring the list back.
@@ -73,6 +89,12 @@ export function Find({ data, start }: { data: CaptureData | null; start: string 
   const rated = hasProfile(profile);
   const active = [q.naics.length > 0, q.state, q.work, q.agency, q.setAside, q.stage !== "now"].filter(Boolean).length;
 
+  const readSite = () => {
+    setSite(q.text.trim());
+    change({ text: "" });
+    setId(null);
+    setTab("you");
+  };
   const saveSearch = async () => {
     const query = toParams({ ...q, since: "" }).toString();
     const name = [q.text.trim() || (q.naics.length ? q.naics.join(", ") : WORK[q.work || "unknown"]), q.state, q.setAside && setAsideRule({ small: "SBA", "8a": "8A", hubzone: "HZC", sdvosb: "SDVOSBC", wosb: "WOSB", open: "NONE" }[q.setAside]).name].filter(Boolean).join(", ").slice(0, 80);
@@ -87,17 +109,20 @@ export function Find({ data, start }: { data: CaptureData | null; start: string 
 
   return (
     <div className="mx-auto max-w-[1320px] px-4 py-6">
-      <div className={picked && tab === "open" ? "hidden lg:block" : ""}>
+      <div className={picked && tab !== "ending" ? "hidden lg:block" : ""}>
         <h1 className="text-3xl">Find work</h1>
         <div role="tablist" aria-label="What to look through" className="mt-3 flex gap-1 border-b border-line">
-          {([["open", "Open now"], ["ending", "Contracts ending soon"]] as const).map(([t, name]) => <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => { setCarried(""); setTab(t); }} className={`min-h-11 border-b-[3px] px-3 text-[15px] ${tab === t ? "border-accent font-semibold" : "border-transparent text-soft hover:text-ink"}`}>{name}</button>)}
+          {TABS.map(([t, name]) => <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => { setCarried(""); setId(null); setTab(t); }} className={`min-h-11 whitespace-nowrap border-b-[3px] px-2 sm:px-3 text-[15px] ${tab === t ? "border-accent font-semibold" : "border-transparent text-soft hover:text-ink"}`}>{name}</button>)}
         </div>
       </div>
-      {tab === "ending" ? <Ending capture={capture} about={carried} /> : (
+      {tab === "ending" ? <Ending capture={capture} about={carried} /> : tab === "you" ? (
+        <ForYou capture={capture} index={index} trouble={error} retry={retry} site={site} onRead={() => setSite(null)} picked={picked} onOpen={open} onClose={() => setId(null)} pane={pane} onEnding={() => { setCarried(""); setTab("ending"); }} onEdit={() => setEditing(true)} />
+      ) : (
         <>
           <div className={picked ? "hidden lg:block" : ""}>
-            <form role="search" className="mt-5 flex gap-2" onSubmit={(e) => { e.preventDefault(); (document.activeElement as HTMLElement | null)?.blur(); }}>
+            <form role="search" className="mt-5 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (looksLikeSite(q.text)) readSite(); else (document.activeElement as HTMLElement | null)?.blur(); }}>
               <input type="search" className="field !min-h-12 !text-lg" aria-label="Search open federal work" placeholder="What do you do? Try janitorial, help desk or 541512" maxLength={200} value={q.text} onChange={(e) => change({ text: e.target.value })} />
+              {looksLikeSite(q.text) && <button className="btn !min-h-12 flex-none">Read this site</button>}
               <button type="button" className="btn btn-plain !min-h-12 lg:hidden" aria-expanded={filters} onClick={() => setFilters(!filters)}>Filters{active > 0 && ` (${active})`}</button>
             </form>
             <div className={`mt-3 gap-2 sm:grid-cols-3 lg:grid lg:grid-cols-6 ${filters ? "grid" : "hidden"}`}>
@@ -111,7 +136,7 @@ export function Find({ data, start }: { data: CaptureData | null; start: string 
             {capture.ready && (
               <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-[15px]">
                 {rated ? <><Tick checked={q.mine} onChange={(mine) => change({ mine })}>Hide what I can&apos;t bid as the prime</Tick><button type="button" className="link-btn" onClick={() => setEditing(true)}>Edit my company</button></>
-                  : <p><button type="button" className="link-btn" onClick={() => setEditing(true)}>Tell FedPrice about your company</button> and it marks what you can bid. It takes about a minute.</p>}
+                  : <p><button type="button" className="link-btn" onClick={() => setTab("you")}>Enter your website</button> and FedPrice picks contracts for you, or <button type="button" className="link-btn" onClick={() => setEditing(true)}>tell it about your company</button>.</p>}
               </div>
             )}
             {index && profile.searches.length > 0 && <Searches index={index} profile={profile} current={toParams({ ...q, since: "" }).toString()} onRun={(s, fresh) => {
@@ -153,7 +178,7 @@ export function Find({ data, start }: { data: CaptureData | null; start: string 
             )}
         </>
       )}
-      {id && index && !picked && tab === "open" && <p className="mt-4 text-[15px] text-warn">The notice in this link has closed or been taken down. <Link href="/find" onClick={() => setId(null)}>Clear it</Link></p>}
+      {id && index && !picked && tab !== "ending" && <p className="mt-4 text-[15px] text-warn">The notice in this link has closed or been taken down. <Link href="/find" onClick={() => setId(null)}>Clear it</Link></p>}
       <ProfileForm open={editing} onClose={() => setEditing(false)} profile={profile} index={index} onSave={capture.saveProfile} />
     </div>
   );
@@ -163,13 +188,13 @@ function Pick({ label, value, onChange, options }: { label: string; value: strin
   return <select className={`field field-small ${value && value !== "now" ? "!border-accent !bg-wash font-semibold" : ""}`} aria-label={label} value={value} onChange={(e) => onChange(e.target.value)}>{options.map(([v, name]) => <option key={v} value={v}>{name}</option>)}</select>;
 }
 
-function Row({ h, index, on, saved, onOpen }: { h: Hit; index: Index; on: boolean; saved: boolean; onOpen: (id: string) => void }) {
+export function Row({ h, index, on, saved, onOpen, why, fresh }: { h: Hit; index: Index; on: boolean; saved: boolean; onOpen: (id: string) => void; why?: string; fresh?: boolean }) {
   const { n, fit: f } = h;
   const aside = setAsideRule(n.setAside, index.setAsides[n.setAside]).name;
   return (
     <li>
       <button type="button" aria-current={on || undefined} onClick={() => onOpen(n.id)} className={`block w-full border-l-[3px] px-4 py-3 text-left text-[15px] ${on ? "lg:border-accent lg:bg-wash" : ""} border-transparent hover:bg-paper`}>
-        <span className="block font-semibold">{n.title}</span>
+        <span className="block font-semibold">{fresh && <span className="mr-1.5 rounded bg-accent px-1.5 py-0.5 text-xs font-semibold text-white">New</span>}{n.title}</span>
         <span className="block text-sm text-soft">{n.office || n.agency}{n.state && `, ${n.city ? `${n.city} ` : ""}${n.state}`}</span>
         <span className="mt-1 flex flex-wrap gap-x-4 text-sm">
           <Due due={n.due} kind={n.kind} />
@@ -178,6 +203,7 @@ function Row({ h, index, on, saved, onOpen }: { h: Hit; index: Index; on: boolea
           <FitLabel fit={f} />
           {saved && <span className="text-soft">In your pipeline</span>}
         </span>
+        {why && <span className="mt-1 block text-sm text-soft">{why}</span>}
       </button>
     </li>
   );

@@ -39,11 +39,12 @@ export default async function Home() {
       <div className="mx-auto grid max-w-[1180px] items-center gap-10 px-4 pt-10 pb-14 lg:grid-cols-[1fr_470px] lg:pt-16">
         <div>
           <h1 className="text-[2.3rem] leading-[1.1] sm:text-5xl">Find the right federal bid. Price it right.</h1>
-          <p className="mt-5 max-w-xl text-lg text-soft">Search every open notice on SAM.gov and see which ones you can bid on. Then FedPrice builds the price with you, shows how every number was made, and catches what a contracting officer would question.</p>
+          <p className="mt-5 max-w-xl text-lg text-soft">Enter your website and FedPrice picks the open contracts worth a look for your company. Then it builds the price with you, shows how every number was made, and catches what a contracting officer would question.</p>
           <form action="/find" role="search" className="mt-7 flex max-w-xl gap-2">
-            <input type="search" name="q" className="field !min-h-12 !text-lg" aria-label="What does your company do?" placeholder="Try janitorial" maxLength={200} />
+            <input type="search" name="q" className="field !min-h-12 !text-lg" aria-label="Your website, or what your company does" placeholder="yourcompany.com" maxLength={200} />
             <button className="btn !min-h-12 !px-5 !text-base">Find work</button>
           </form>
+          <p className="mt-2 text-sm text-soft">Or type what you do, such as janitorial or help desk.</p>
           <p className="mt-4 text-[15px]">Already have a solicitation? <Link href="/demo">Try the sample bid</Link> or <Link href="/tools/rates">work out your rates</Link>. No account needed.</p>
         </div>
         <HourCalculator example={SAMPLE_RATES} />
@@ -63,7 +64,7 @@ export default async function Home() {
       </div>
 
       <div className="mx-auto grid max-w-[1180px] gap-16 px-4 py-14">
-        <Feature title="It tells you which ones are worth your time" text="Say what your company does once. FedPrice checks each notice against its own small business limit, the set-aside, your industries and the days left, and gives you the reasons. When SAM.gov moves a due date or changes who can bid, your pipeline says so.">
+        <Feature title="It tells you which ones are worth your time" text="Give it your website, or say what you do. FedPrice checks each notice against its own small business limit, the set-aside, your industries and the days left, and gives you the reasons. When SAM.gov moves a due date or changes who can bid, your pipeline says so.">
           <div className="panel p-5">
             <p className="font-semibold">{bid.basics.title}</p>
             <p className="text-sm text-soft">Sample notice, for a small {SAMPLE_PROFILE.statuses.map((s) => STATUS_LABELS[s]).join(" and ")} company</p>

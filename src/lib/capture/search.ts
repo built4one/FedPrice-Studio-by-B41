@@ -1,33 +1,9 @@
 import { eligible, fit, hasProfile, type Fit } from "./fit";
 import { dueAt, takesOffers, unpack, workOf, type Notice, type NoticeList, type Work } from "./notices";
+import { flat, parseText, starts } from "./phrases";
 import type { Profile } from "./types";
 
-/** Different words offices use for the same work. A search for one finds the others, and the screen says so. */
-const SAME: string[][] = [
-  ["janitorial", "custodial", "housekeeping", "cleaning services"],
-  ["help desk", "service desk", "helpdesk", "it support"],
-  ["landscaping", "grounds maintenance", "groundskeeping", "mowing", "grounds keeping"],
-  ["cybersecurity", "cyber security", "information security", "information assurance"],
-  ["hvac", "air conditioning", "chiller", "heating and cooling"],
-  ["trash", "refuse", "solid waste", "waste removal"],
-  ["security guard", "guard services", "protective security", "armed guard", "security officer"],
-  ["staffing", "temporary staff", "personnel services", "staff augmentation"],
-  ["roofing", "roof replacement", "roof repair", "reroof"],
-  ["laptop", "notebook computer", "laptops"],
-  ["software development", "application development", "agile development", "devsecops"],
-  ["translation", "interpreter", "interpretation services", "linguist"],
-  ["pest control", "extermination", "pest management"],
-  ["snow removal", "snow and ice", "snow plowing"],
-  ["transcription", "court reporting"],
-  ["catering", "food service", "meals", "dining facility"],
-  ["moving services", "relocation services", "household goods"],
-  ["program management", "project management", "pmo"],
-  ["data center", "datacenter"],
-  ["records management", "document management", "digitization"],
-  ["elevator", "vertical transportation"],
-  ["generator", "generators", "backup power"],
-  ["training", "instruction", "instructor"],
-];
+export { parseText } from "./phrases";
 
 export interface Query {
   text: string;
@@ -89,36 +65,15 @@ export interface Index {
   /** Words from the full text, once they have loaded. */
   words: string[] | null;
 }
-const flat = (s: string) => ` ${s.toLowerCase().replace(/[^\p{L}\p{N}&]+/gu, " ").trim()} `;
 export function toIndex(list: NoticeList, now = Date.now()): Index {
   const all = list.rows.map(unpack).map((n): Listed => ({ ...n, work: workOf(n.psc, n.naics), head: flat(`${n.title} ${n.number} ${n.number.replace(/[^A-Za-z0-9]/g, "")}`), buyer: flat(`${n.agency} ${n.office} ${n.city}`), lead: flat(n.preview) }));
   // The list can be a few hours old, so drop what has closed since. The words are matched by position, so keep the order.
   return { asOf: list.asOf, version: list.version, setAsides: list.setAsides, all: all.map((n) => ((dueAt(n.due) ?? Infinity) < now ? { ...n, kind: "special", due: "closed" } : n)), words: null };
 }
-const closed = (n: Listed) => n.due === "closed";
+export const closed = (n: Listed) => n.due === "closed";
 
-/** What was typed, as groups. Every group has to match, and any one of a group's spellings is enough. */
-export function parseText(text: string): { groups: string[][]; also: string[] } {
-  const exact = [...text.matchAll(/"([^"]+)"/g)].map((m) => flat(m[1]).trim()).filter(Boolean);
-  let rest = flat(text.replace(/"[^"]*"?/g, " "));
-  const groups: string[][] = exact.map((e) => [e]);
-  const also: string[] = [];
-  for (const same of SAME) {
-    const said = same.find((s) => rest.includes(` ${s} `));
-    if (!said) continue;
-    rest = rest.replace(` ${said} `, "  ");
-    groups.push(same);
-    also.push(...same.filter((s) => s !== said));
-  }
-  for (const w of rest.split(" ")) if (w.length > 1 && !["and", "or", "the", "for", "of", "in", "services", "service"].includes(w)) groups.push([w.length > 4 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w]);
-  // A search for only common words still has to mean something.
-  if (!groups.length) for (const w of rest.split(" ")) if (w) groups.push([w]);
-  return { groups, also };
-}
-
-const starts = (text: string, g: string[]) => g.some((s) => text.includes(` ${s}`));
 /** 0 when a group is missing. Words in the title count most. `soft` means something matched only in the first lines, where clause lists often start. */
-function match(n: Listed, groups: string[][]): { score: number; soft: boolean } {
+export function match(n: Listed, groups: string[][]): { score: number; soft: boolean } {
   let score = 0;
   let soft = false;
   for (const g of groups) {
@@ -132,7 +87,7 @@ function match(n: Listed, groups: string[][]): { score: number; soft: boolean } 
   return { score: score / groups.length, soft };
 }
 /** Whether the full text has every group. It is kept as loose words, so each word of a phrase has to be there whole: "it support" must not find "item" and "supporting". */
-function mentions(n: Listed, words: string, groups: string[][]): boolean {
+export function mentions(n: Listed, words: string, groups: string[][]): boolean {
   const deep = ` ${words} `;
   const has = (w: string) => deep.includes(` ${w} `) || deep.includes(` ${w}s `);
   return groups.every((g) => starts(n.head, g) || starts(n.buyer, g) || starts(n.lead, g) || g.some((s) => (s.includes(" ") ? s.split(" ").every(has) : s.length > 4 ? deep.includes(` ${s}`) : has(s))));
@@ -142,7 +97,7 @@ const homes = new WeakMap<Listed[], Map<string, Set<string>>>();
  * Industries that buy this kind of work, learned from the notices with the words in the title. Contract boilerplate names help
  * desks and cybersecurity in thousands of parts orders, so words anywhere else only count when the industry fits.
  */
-function homeIndustries(all: Listed[], groups: string[][]): Set<string> {
+export function homeIndustries(all: Listed[], groups: string[][]): Set<string> {
   const cache = homes.get(all) ?? homes.set(all, new Map()).get(all)!;
   const key = JSON.stringify(groups);
   const have = cache.get(key);

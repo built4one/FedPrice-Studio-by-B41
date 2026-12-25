@@ -13,6 +13,7 @@ Effective [date]. FedPrice is run by [legal company name].
 ## What we don't keep
 - **Solicitation files.** They are read in your browser and are not uploaded, except as described under "When you ask".
 - **What you search for among open notices.** The search runs in your browser.
+- **Your website's pages.** When you enter a web address, our server opens that site's public pages and sends back what they say. We don't keep the pages. What you confirm is saved with your company profile.
 - **The sample bid, the rate calculator and the pipeline without an account.** What you enter stays in your browser.
 
 We don't use advertising cookies or trackers. One cookie keeps you signed in.

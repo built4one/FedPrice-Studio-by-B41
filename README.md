@@ -2,7 +2,7 @@
 
 FedPrice finds and prices federal bids for companies without a full-time pricer, and gives pricing departments a faster tool than a shared Excel file.
 
-Search every open notice on SAM.gov, see which ones you can bid on, and keep the ones worth pursuing in a pipeline. When you decide to bid, add the solicitation and your costs. FedPrice builds the price, explains every number, checks it the way a Government reviewer would, and writes the files you send. What it is and why is in [docs/PRODUCT.md](docs/PRODUCT.md).
+Enter your company's website and FedPrice lists the open contracts worth a look. Or search every open notice on SAM.gov yourself, see which ones you can bid on, and keep the ones worth pursuing in a pipeline. When you decide to bid, add the solicitation and your costs. FedPrice builds the price, explains every number, checks it the way a Government reviewer would, and writes the files you send. What it is and why is in [docs/PRODUCT.md](docs/PRODUCT.md).
 
 ## Run it
 
@@ -40,6 +40,7 @@ On Supabase, use the **session pooler** address. The app sets the schema once pe
 | --- | --- |
 | Solicitation files | Read in the browser. They are not uploaded. |
 | Sample bid and rate calculator | Stay in the browser. |
+| A company's website address | The server opens the site's public pages, answers with what they say, and keeps nothing. What the person confirms is saved with the company profile. |
 | Searches of open notices | Run in the browser. The server sends the whole list and never sees what anyone looks for. |
 | Pipeline, quotes and partners without an account | Stay in the browser. After someone signs up, they can move them into the account. |
 | Pipeline, quotes and partners with an account | Your database, limited to the signed-in person's company. |
@@ -59,6 +60,8 @@ On Supabase, use the **session pooler** address. The app sets the schema once pe
 | `src/lib/checks` | The reviewer's checks. |
 | `src/lib/reader`, `src/lib/documents` | Opens files, and finds facts by pattern matching. The AI part is optional, and code checks each of its quotes against the files. |
 | `src/lib/capture` | Finding and pursuing work: search, fit, the questions behind a bid decision, the plan, quotes, change alerts, and the hand-off to a bid. No network or database code. |
+| `src/lib/capture/site.ts`, `src/lib/capture/shortlist.ts` | What a company's website says it does, by pattern matching, and the contracts picked from that. |
+| `src/lib/server/site.ts` | Opens a website someone typed. It only connects to public addresses, checked at the moment of connecting and again on every redirect. |
 | `src/lib/server/notices.ts`, `src/lib/server/awards.ts` | Reads SAM.gov's daily file, and asks USAspending.gov about past contracts. |
 | `src/lib/reference`, `src/data` | Wages, thresholds, clauses and small business size limits. |
 | `src/lib/export` | Excel workbooks and the Word price narrative. |
@@ -73,11 +76,13 @@ On Supabase, use the **session pooler** address. The app sets the schema once pe
 - `src/data/wages.json` is the BLS wage table, rebuilt once a year with `scripts/build-wages.ts`. The steps are at the top of that file.
 - `src/data/naics.json` is the industry list with each small business size limit from 13 CFR 121.201. Rebuild it with `scripts/build-naics.ts` when SBA changes a limit.
 - `setAsideRule` in `src/lib/capture/fit.ts` lists SAM.gov's set-aside codes and what each one asks for. A code it doesn't know is shown by its SAM.gov name, with a note to check it.
-- The groups of words that mean the same thing, such as janitorial and custodial, are in `src/lib/capture/search.ts`.
+- `src/lib/capture/work.ts` lists the kinds of work agencies buy, the words that mean each one, and its usual industry codes. Search and the website reader both use it. Add a line when a company's work isn't recognized.
+- `src/data/work-names.json` holds the Census Bureau's names for each industry code. Rebuild it with `scripts/build-work-names.ts` when the codes change, every five years.
 - `src/data/escalation.json` is wage growth from BLS series `CIU2020000000000A`.
 
 ## Not built yet
 
+- Websites that show their words only after running scripts, or that turn away automated visits, can't be read. FedPrice says so and asks the person to type what they do.
 - Email. New accounts are not verified by email, and a forgotten password needs a link from the workspace owner.
 - Alerts by email when a new notice matches a saved search. The count of new ones shows on the Find work page.
 - The files attached to a notice are not downloaded. SAM.gov doesn't allow that without its own key, so FedPrice links to them.

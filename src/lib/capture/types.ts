@@ -16,6 +16,9 @@ export const Profile = z.object({
   company: text(160),
   /** Words that describe the work, used as the starting search. */
   words: text(300),
+  /** The company's website, and the kinds of work a person confirmed from it. These choose the shortlist. */
+  site: text(200),
+  offers: z.array(z.string().min(2).max(60)).max(24).default([]),
   naics: z.array(z.string().regex(/^\d{2,6}$/)).max(40).default([]),
   small: z.enum(["yes", "no", "unsure"]).default("unsure"),
   /** Average yearly receipts and head count, to check each industry's own size limit. */

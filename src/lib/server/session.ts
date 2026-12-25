@@ -20,8 +20,10 @@ export const accountsReady = databaseMode !== "off" && secretReady;
 
 /** The signed-in person and their workspace, or null. Every data query is limited to this workspace. */
 export async function currentMember(): Promise<Member | null> {
+  // Asked for first, so a page built before the database was set up isn't frozen as "nobody is signed in".
+  const sent = await headers();
   if (!accountsReady) return null;
-  const session = await auth.api.getSession({ headers: await headers() });
+  const session = await auth.api.getSession({ headers: sent });
   if (!session) return null;
   const [m] = await query<{ workspace_id: string; name: string; role: Member["role"] }>("select m.workspace_id, w.name, m.role from app.member m join app.workspace w on w.id = m.workspace_id where m.user_id = $1", [session.user.id]);
   return m ? { userId: session.user.id, name: session.user.name, email: session.user.email, workspaceId: m.workspace_id, workspace: m.name, role: m.role } : null;
