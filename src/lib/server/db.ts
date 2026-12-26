@@ -2,6 +2,7 @@ import "server-only";
 import { mkdir, readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import type { PGlite } from "@electric-sql/pglite";
+import { attachDatabasePool } from "@vercel/functions";
 import { Pool, type PoolClient, type QueryResultRow } from "pg";
 
 /** Public root certificate for Supabase databases, so the connection is checked and not just encrypted. */
@@ -81,10 +82,11 @@ class LocalPool {
 function createPool(): Pool {
   if (databaseMode !== "postgres") return new LocalPool() as unknown as Pool;
   const own = /@(localhost|127\.0\.0\.1|\[::1\])[:/]/.test(url);
-  return new Pool({
+  const pool = new Pool({
     connectionString: url,
-    max: 5,
-    idleTimeoutMillis: 10_000,
+    // Every running copy of the app has its own pool, and Supabase's session pooler allows 15 connections in all.
+    max: 2,
+    idleTimeoutMillis: 5_000,
     connectionTimeoutMillis: 10_000,
     // Checks the certificate, not just that the link is encrypted. Supabase signs with its own root.
     ssl: own ? undefined : /supabase\.(co|com)/.test(url) ? { ca: SUPABASE_CA } : true,
@@ -92,6 +94,10 @@ function createPool(): Pool {
       await c.query("set search_path to app");
     },
   });
+  // Vercel pauses a copy between requests, which also stops the idle timer, so paused copies would hold on to their
+  // connections until nobody else could connect. This keeps a copy awake just long enough to close them. It does nothing elsewhere.
+  attachDatabasePool(pool);
+  return pool;
 }
 
 const store = globalThis as unknown as { fedpricePool?: Pool };

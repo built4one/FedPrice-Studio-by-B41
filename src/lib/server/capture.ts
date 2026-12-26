@@ -92,12 +92,17 @@ export async function startBid(m: Member, id: string): Promise<string> {
   if (o.bid) return o.bid.id;
   const [rates, partners] = await Promise.all([listRates(m), listPartners(m)]);
   const bid = await createBid(m, bidFrom(o.doc, partners, rates[0]?.data.rates));
-  const won = await query(
-    `update app.opportunity o set bid_id = $3, rev = rev + 1, updated_by = $4, updated_at = now(), doc = jsonb_set(doc, '{stage}', '"bidding"')
-     where id = $1 and workspace_id = $2 and deleted_at is null and not exists (select 1 from app.bid b where b.id = o.bid_id and b.deleted_at is null) returning id`,
-    [id, m.workspaceId, bid, m.userId],
-  );
-  if (won.length) return bid;
+  const won = await transaction(async (c) => {
+    // Wait for anyone else starting this bid first. Without the lock, two people at the same moment could both win.
+    await c.query("select 1 from app.opportunity where id = $1 and workspace_id = $2 for update", [id, m.workspaceId]);
+    const r = await c.query(
+      `update app.opportunity o set bid_id = $3, rev = rev + 1, updated_by = $4, updated_at = now(), doc = jsonb_set(doc, '{stage}', '"bidding"')
+       where id = $1 and workspace_id = $2 and deleted_at is null and not exists (select 1 from app.bid b where b.id = o.bid_id and b.deleted_at is null) returning id`,
+      [id, m.workspaceId, bid, m.userId],
+    );
+    return r.rows.length > 0;
+  });
+  if (won) return bid;
   // Two people pressed the button at once. Keep the first bid and drop this one.
   await deleteBid(m, bid);
   return (await readOpportunity(m, id)).bid!.id;

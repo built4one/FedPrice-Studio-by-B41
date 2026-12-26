@@ -18,6 +18,7 @@
     "@ai-sdk/gateway": "^4.0.180",
     "@electric-sql/pglite": "^0.6.4",
     "@fontsource-variable/public-sans": "^5.3.1",
+    "@vercel/functions": "^4.0.8",
     "ai": "^7.1.20",
     "better-auth": "^1.7.32",
     "docx": "^9.20.0",
